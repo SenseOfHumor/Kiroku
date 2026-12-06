@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.12"
+# dependencies = ["httpx==0.29.0"]
+# ///
 """Inventory every locked OSS package without installing or executing it.
 
 Includes the union of platform-specific and development dependencies. License
@@ -6,18 +10,30 @@ metadata comes from the matching PyPI release; missing licenses need review.
 
 import argparse
 import csv
-import http.client
 import json
-import ssl
 import time
 import tomllib
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
+from functools import partial
 from pathlib import Path
 
+import httpx
 
-def describe(package):
+
+def metadata_client(*, transport=None):
+    return httpx.Client(
+        base_url="https://pypi.org",
+        verify=True,
+        follow_redirects=False,
+        timeout=20,
+        headers={"User-Agent": "Kiroku-OSS-inventory/1.0"},
+        transport=transport,
+    )
+
+
+def describe(package, *, client):
     name, version = package["name"], package["version"]
     url = (
         "https://pypi.org/pypi/"
@@ -35,21 +51,9 @@ def describe(package):
     }
     for attempt in range(3):
         try:
-            connection = http.client.HTTPSConnection(
-                "pypi.org", timeout=20, context=ssl.create_default_context()
-            )
-            try:
-                connection.request(
-                    "GET",
-                    urllib.parse.urlsplit(url).path,
-                    headers={"User-Agent": "Kiroku-OSS-inventory/1.0"},
-                )
-                response = connection.getresponse()
-                if response.status != 200:
-                    raise OSError(f"PyPI returned HTTP {response.status}")
-                info = json.load(response)["info"]
-            finally:
-                connection.close()
+            response = client.get(urllib.parse.urlsplit(url).path)
+            response.raise_for_status()
+            info = response.json()["info"]
             classifiers = [
                 c.split(" :: ")[-1]
                 for c in info.get("classifiers", [])
@@ -62,9 +66,10 @@ def describe(package):
                 or "; ".join(classifiers)
                 or (declared[:500] if declared else "UNKNOWN")
             )
+            item["error"] = None
             item["spdx_expression"] = expression
             return item
-        except (OSError, ValueError, KeyError) as exc:
+        except (httpx.HTTPError, OSError, ValueError, KeyError) as exc:
             item["error"] = str(exc)
             if attempt < 2:
                 time.sleep(attempt + 1)
@@ -85,8 +90,8 @@ def main():
         ),
         key=lambda p: (p["name"], p["version"]),
     )
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        inventory = list(pool.map(describe, packages))
+    with metadata_client() as client, ThreadPoolExecutor(max_workers=6) as pool:
+        inventory = list(pool.map(partial(describe, client=client), packages))
     args.output.mkdir(parents=True, exist_ok=True)
     payload = {
         "generated_at": datetime.now(UTC).isoformat(),

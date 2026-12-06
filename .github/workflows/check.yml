@@ -91,7 +91,7 @@ jobs:
       - name: OSS · license inventory from exact public release metadata
         id: oss
         continue-on-error: true
-        run: uv run --no-project --python 3.12 python security/oss_inventory.py
+        run: uv run --no-project --python 3.12 security/oss_inventory.py
       - name: Render reports and record gate result
         if: always()
         env:

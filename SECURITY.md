@@ -20,7 +20,7 @@ Artifacts are uploaded before the final gate, including when scanners report pro
 
 The policy fails for Semgrep `ERROR` findings, HIGH/CRITICAL dependency vulnerabilities, scanner failures, missing reports, metadata fetch failures, or incomplete lockfile coverage. Lower-severity findings remain visible for review. Unknown licenses require review but do not automatically fail: metadata is not a legal compatibility determination. This does not scan downloaded model weights, separately installed FFmpeg, containers, OS packages or every possible security flaw. Rules target shipped source and maintenance scripts; illustrative test fixtures and locally installed tool skills are excluded.
 
-The current Semgrep audit pack also flags use of Python’s low-level HTTPS API for review. The metadata client runs on Python 3.12+, fixes the host to `pypi.org`, does not follow redirects, and explicitly creates a certificate-verifying default TLS context. This audit warning remains visible rather than being suppressed.
+The metadata client uses HTTPX with certificate verification explicitly enabled and redirects explicitly disabled. Requests are constructed against a fixed PyPI HTTPS origin. Its pinned script dependency is installed in an isolated environment by uv; application dependencies are not installed by this scan step.
 
 SAST/SCA here are not GitHub's paid private-repository Code Security service. SARIF files are downloadable, but are not automatically imported into the repository's Security code-scanning dashboard. No paid service was enabled.
 
@@ -49,7 +49,7 @@ semgrep scan --config p/security-audit --config p/github-actions --metrics off -
 trivy fs --scanners vuln --include-dev-deps --list-all-pkgs --skip-dirs .git --skip-dirs .venv --skip-dirs .agents --skip-dirs artifacts --skip-dirs reports --format json --output reports/sca.json .
 trivy convert --format sarif --output reports/sca.sarif reports/sca.json
 trivy convert --format cyclonedx --output reports/sbom.cdx.json reports/sca.json
-uv run --no-project --python 3.12 python security/oss_inventory.py
+uv run --no-project --python 3.12 security/oss_inventory.py
 uv run --no-project --python 3.12 python security/report.py
 uv run --no-project --python 3.12 python security/report.py --gate
 ```
