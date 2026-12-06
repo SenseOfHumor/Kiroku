@@ -35,6 +35,14 @@ jobs:
         with:
           python-version: '3.12'
           enable-cache: false
+      - name: Install media test dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update --quiet
+            sudo apt-get install --yes --no-install-recommends ffmpeg
+          fi
+          ffmpeg -hide_banner -version >/dev/null
+          ffprobe -hide_banner -version >/dev/null
       - run: uv sync --locked
       - run: uv run ruff check kiroku scripts security tests
       - run: uv run ruff format --check kiroku scripts security tests
