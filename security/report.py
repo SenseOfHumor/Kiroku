@@ -213,7 +213,7 @@ def comprehensive_html(folder, findings, vulnerabilities, inventory, errors, fai
         )
     )
     parts.append(
-        f"<p><strong>{len(inventory)} dependencies checked.</strong> Package and SBOM entries are inventory records.</p>"
+        f"<p><strong>{len(inventory)} {'dependency' if len(inventory) == 1 else 'dependencies'} checked.</strong> Package and SBOM entries are inventory records.</p>"
     )
     if failed:
         rows = []
