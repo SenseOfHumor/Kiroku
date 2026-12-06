@@ -6,7 +6,7 @@
 
 **Local transcription. Thoughtful Markdown. A little more clarity.**
 
-Audio & video → Whisper large-v3 → words you can keep.
+Audio → words you can keep. Video → frames and words, together.
 
 [Get started](#get-started) · [Model setup](#your-model-your-computer) · [Architecture](#built-to-grow) · [License](#license)
 
@@ -22,14 +22,14 @@ The interface pairs Japanese restraint with a near-black workbench: quiet surfac
 
 ### What you can do
 
-- **Bring your media.** MP3, WAV, M4A, FLAC, OGG, AAC, AIFF, MP4, MOV, MKV, WebM, AVI, and other formats supported by your FFmpeg installation. Files need a readable audio track; encrypted/DRM media is unsupported.
+- **Bring your media.** MP3, WAV, M4A, FLAC, OGG, AAC, AIFF, MP4, MOV, MKV, WebM, AVI, and other formats supported by your FFmpeg installation. The Audio tool needs a readable audio track; the Visual tool also accepts silent video; encrypted/DRM media is unsupported.
 - **Prioritize accuracy.** Full Whisper large-v3, explicit English selection, and vocabulary hints for names and specialist terms.
 - **Watch words arrive.** A live preview grows as audio windows finish, with a percentage bar and processed/total audio duration. Text arrives in batches, not token by token; preparation is shown separately.
 - **Keep readable records.** Title, language metadata, paragraph grouping, and optional timestamp headings. Formatting preserves recognized speech; it does not invent summaries, action items, or speaker identities.
 - **Make it yours.** Edit Markdown, preview safely, copy the transcript as Markdown, save to the local library, or download a `.md` file.
 - **Keep your resources.** After five minutes without website interaction or pending transcription, Kiroku exits the isolated model process. Model RAM and GPU allocations are released; the next recording reloads the weights automatically.
 - **Choose what persists.** Autosave is off by default. Enable it to save completed transcripts and subsequent edits locally.
-- **Stay on your machine.** Uploaded media is processed locally and removed after the job. First-time dependency and model downloads require internet; transcription does not.
+- **Stay on your machine.** Uploaded originals are processed locally and removed after the job. Visual frame/audio assets persist with saved visual results until deleted. First-time dependency and model downloads require internet; transcription does not.
 
 ## Get started
 
@@ -81,6 +81,16 @@ uv run --no-dev python -m scripts.download_model
 6. Select **Copy transcript**, **Download .md**, or **Save locally**.
 
 Large-v3 is an accuracy-oriented choice, not a guarantee. Heavy accents, overlapping voices, background noise, music, and unusual names can still produce errors. Review important details. A vocabulary hint biases recognition; it is not a glossary correction engine. No speaker diarization or generated summary is included.
+
+## Visual Transcription
+
+Choose **Visual Transcription** in the sidebar to turn a video into a chronological visual record: original representative frames, timestamp ranges and aligned speech. Existing Audio Transcription remains available separately.
+
+Select a video, inspect its streams, choose a preset and audio track, then create the transcript. Separate worker progress, cancellation, search and optional original audio playback keep the workflow clear. Video-only files work without Whisper; ASR failures yield explicitly labeled partial results.
+
+Download a self-contained **HTML** file or portable **Markdown/JSON ZIP** bundles. Visual results persist locally until deleted; optional audio retention is explicit. No vision-language model, OCR or cloud service is required. The detector is optimized for slides and screen recordings, and may miss brief or subtle changes.
+
+Read the [usage, architecture, schema, limits and validation notes](docs/visual-transcription.md). The default presets are tunable starting points, and all speech timestamps are estimates.
 
 ## Your model, your computer
 

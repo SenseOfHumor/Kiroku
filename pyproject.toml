@@ -10,7 +10,11 @@ dependencies = [
     "faster-whisper>=1.2 ; platform_machine != 'arm64' or sys_platform != 'darwin'",
     "huggingface-hub>=2.6.0",
     "mlx-whisper>=0.4.3 ; platform_machine == 'arm64' and sys_platform == 'darwin'",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
     "python-multipart>=0.0.34",
+    "scipy>=1.18.1",
+    "typing-extensions>=4.16.0",
     "uvicorn[standard]>=0.55.0",
 ]
 

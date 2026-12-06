@@ -1,4 +1,5 @@
 import asyncio
+import json
 import logging
 import shutil
 import threading
@@ -8,20 +9,24 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from kiroku.config import APPLE, DATA, MAX_UPLOAD, MODEL_REPO
+from kiroku.config import APPLE, DATA, MAX_UPLOAD, MAX_VISUAL_EXPORT, MODEL_REPO
 from kiroku.engines.whisper import download_model, model_location
 from kiroku.jobs import Jobs
 from kiroku.runtime import InferenceRuntime
 from kiroku.storage import Store
+from kiroku.visual.export import export as visual_export
+from kiroku.visual.jobs import VisualJobs
+from kiroku.visual.media import Settings, probe
 
 store = Store(DATA)
 runtime = InferenceRuntime()
 jobs = Jobs(runtime, store)
-runtime.pending_check = jobs.has_pending
+visual_jobs = VisualJobs(jobs, DATA / "visual", model_location)
+runtime.pending_check = lambda: jobs.has_pending() or visual_jobs.pending()
 uploads = DATA / "uploads"
 uploads.mkdir(exist_ok=True)
 model_state = {"status": "idle", "error": None}
@@ -50,7 +55,10 @@ async def local_only(request: Request, call_next):
     host = request.headers.get("host", "").split(":")[0]
     origin = request.headers.get("origin")
     length = request.headers.get("content-length")
-    if request.url.path == "/api/jobs" and length:
+    if (
+        request.url.path in ("/api/jobs", "/api/visual/jobs", "/api/visual/probe")
+        and length
+    ):
         try:
             if int(length) > MAX_UPLOAD + 1024 * 1024:
                 return JSONResponse(
@@ -75,7 +83,7 @@ async def local_only(request: Request, call_next):
     if request.url.path in ("/", "/index.html", "/favicon.ico"):
         response.headers["Cache-Control"] = "no-cache"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+        "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
     )
     return response
 
@@ -95,6 +103,7 @@ def status():
         "ffmpeg": bool(shutil.which("ffmpeg")),
         "download": dict(model_state),
         "max_upload_mb": MAX_UPLOAD // 1024 // 1024,
+        "max_visual_export_mb": MAX_VISUAL_EXPORT // 1024 // 1024,
         "autosave_directory": str(DATA / "transcripts"),
     }
 
@@ -209,6 +218,153 @@ def document(id: uuid.UUID):
 @app.delete("/api/documents/{id}", status_code=204)
 def delete(id: uuid.UUID):
     store.delete(str(id))
+
+
+async def receive_visual(file):
+    id = str(uuid.uuid4())
+    path = uploads / f"{id}.media"
+    try:
+        size = 0
+        with path.open("wb") as output:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > MAX_UPLOAD:
+                    raise HTTPException(413, "Upload exceeds the configured limit.")
+                await asyncio.to_thread(output.write, chunk)
+        if not size:
+            raise HTTPException(422, "Select a nonempty video.")
+    except BaseException:
+        path.unlink(missing_ok=True)
+        raise
+    finally:
+        await file.close()
+    return id, path
+
+
+@app.post("/api/visual/probe")
+async def inspect_visual(file: Annotated[UploadFile, File()]):
+    if not shutil.which("ffprobe"):
+        raise HTTPException(
+            503, "Install FFmpeg (including ffprobe) and restart Kiroku."
+        )
+    id, path = await receive_visual(file)
+    try:
+        return await asyncio.to_thread(probe, path, threading.Event())
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    finally:
+        path.unlink(missing_ok=True)
+
+
+@app.post("/api/visual/jobs", status_code=202)
+async def create_visual(
+    file: Annotated[UploadFile, File()],
+    settings: str = Form("{}"),
+    language: str = Form("en"),
+    hint: str = Form(""),
+):
+    from pydantic import ValidationError
+
+    try:
+        options = Settings.model_validate_json(settings)
+    except (ValidationError, ValueError) as exc:
+        raise HTTPException(422, "Invalid visual detection settings.") from exc
+    if (
+        language not in ("en", "auto", "ja", "es", "fr", "de", "hi", "zh", "ar", "pt")
+        or len(hint) > 1000
+    ):
+        raise HTTPException(422, "Invalid language or vocabulary hint.")
+    if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+        raise HTTPException(503, "Install FFmpeg and ffprobe before processing video.")
+    if not jobs.slots.acquire(blocking=False):
+        raise HTTPException(429, "The shared transcription queue is full.")
+    try:
+        filename = Path((file.filename or "Recording").replace("\\", "/")).name[:200]
+        id, path = await receive_visual(file)
+        visual_jobs.submit(id, path, filename, options, language, hint)
+        runtime.touch()
+    except BaseException:
+        jobs.slots.release()
+        raise
+    return {"id": id}
+
+
+@app.get("/api/visual/jobs/{id}")
+def visual_job(id: uuid.UUID):
+    result = visual_jobs.get(str(id))
+    if not result:
+        raise HTTPException(404, "Visual job not found.")
+    return result
+
+
+@app.post("/api/visual/jobs/{id}/cancel", status_code=202)
+def cancel_visual(id: uuid.UUID):
+    if not visual_jobs.get(str(id)):
+        raise HTTPException(404, "Visual job not found.")
+    visual_jobs.cancel(str(id))
+    return {"status": "cancellation requested"}
+
+
+@app.get("/api/visual/jobs/{id}/assets/{asset_id}")
+def visual_asset(id: uuid.UUID, asset_id: str):
+    item = visual_jobs.get(str(id))
+    if item and item.get("manifest"):
+        for asset in item["manifest"]["assets"]:
+            if asset["id"] == asset_id:
+                return FileResponse(
+                    visual_jobs.root / str(id) / asset["path"],
+                    media_type=asset["mime_type"],
+                )
+    raise HTTPException(404, "Asset not found.")
+
+
+@app.get("/api/visual/jobs/{id}/export/{kind}")
+def export_visual(id: uuid.UUID, kind: str, audio: bool = False):
+    if kind not in ("html", "markdown", "json"):
+        raise HTTPException(422, "Choose HTML, Markdown or JSON.")
+    item = visual_jobs.get(str(id))
+    if not item or not item.get("manifest"):
+        raise HTTPException(409, "Wait for the visual transcript to finish.")
+    try:
+        # Serialize exports so repeated clicks cannot race atomic output writes.
+        with visual_jobs.export_lock:
+            path = visual_export(
+                visual_jobs.root / str(id), item["manifest"], kind, audio
+            )
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return FileResponse(path, filename=f"kiroku-{kind}{path.suffix}")
+
+
+@app.get("/api/visual/library")
+def visual_library():
+    return [
+        {
+            "id": p.parent.name,
+            "filename": json.loads(p.read_text())["source"]["filename"],
+        }
+        for p in sorted(
+            visual_jobs.root.glob("*/manifest.json"),
+            key=lambda p: p.stat().st_mtime,
+            reverse=True,
+        )
+    ]
+
+
+@app.delete("/api/visual/jobs/{id}", status_code=204)
+def delete_visual(id: uuid.UUID):
+    if not visual_jobs.get(str(id)):
+        raise HTTPException(404, "Visual job not found.")
+    with visual_jobs.lock:
+        if str(id) in visual_jobs.items and visual_jobs.items[str(id)][
+            "status"
+        ] not in ("ready", "partial", "failed", "cancelled"):
+            raise HTTPException(
+                409, "Cancel the job and wait for cleanup before deleting."
+            )
+        shutil.rmtree(visual_jobs.root / str(id), ignore_errors=True)
+        visual_jobs.items.pop(str(id), None)
+        visual_jobs.cancels.pop(str(id), None)
 
 
 app.mount(

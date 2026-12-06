@@ -12,3 +12,15 @@ DATA = Path(
 ).expanduser()
 MODEL_PATH = os.environ.get("KIROKU_MODEL_PATH")
 MAX_UPLOAD = int(os.environ.get("KIROKU_MAX_UPLOAD_MB", "2048")) * 1024 * 1024
+
+# Per-job evidence and export budgets; bounded even with environment overrides.
+MAX_VISUAL_ASSETS = (
+    max(16, min(2048, int(os.environ.get("KIROKU_VISUAL_ASSETS_MB", "512"))))
+    * 1024
+    * 1024
+)
+MAX_VISUAL_EXPORT = (
+    max(16, min(4096, int(os.environ.get("KIROKU_VISUAL_EXPORT_MB", "768"))))
+    * 1024
+    * 1024
+)

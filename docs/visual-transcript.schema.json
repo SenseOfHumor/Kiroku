@@ -1,0 +1,412 @@
+{
+  "$defs": {
+    "Asset": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "mime_type": {
+          "title": "Mime Type",
+          "type": "string"
+        },
+        "size_bytes": {
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "start_us": {
+          "title": "Start Us",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "mime_type",
+        "size_bytes"
+      ],
+      "title": "Asset",
+      "type": "object"
+    },
+    "Processing": {
+      "additionalProperties": false,
+      "properties": {
+        "audio_included": {
+          "title": "Audio Included",
+          "type": "boolean"
+        },
+        "visual_algorithm": {
+          "title": "Visual Algorithm",
+          "type": "string"
+        },
+        "settings": {
+          "additionalProperties": true,
+          "title": "Settings",
+          "type": "object"
+        },
+        "alignment_granularity": {
+          "enum": [
+            "word",
+            "segment",
+            "mixed"
+          ],
+          "title": "Alignment Granularity",
+          "type": "string"
+        },
+        "asr_status": {
+          "enum": [
+            "absent",
+            "complete",
+            "failed"
+          ],
+          "title": "Asr Status",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "timestamp_units": {
+          "const": "microseconds",
+          "title": "Timestamp Units",
+          "type": "string"
+        },
+        "timing_provenance": {
+          "title": "Timing Provenance",
+          "type": "string"
+        },
+        "boundary_policy": {
+          "title": "Boundary Policy",
+          "type": "string"
+        },
+        "asr_model": {
+          "title": "Asr Model",
+          "type": "string"
+        },
+        "diagnostics": {
+          "additionalProperties": true,
+          "title": "Diagnostics",
+          "type": "object"
+        }
+      },
+      "title": "Processing",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "filename": {
+          "title": "Filename",
+          "type": "string"
+        },
+        "duration_us": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Us"
+        },
+        "timeline_origin_us": {
+          "title": "Timeline Origin Us",
+          "type": "integer"
+        },
+        "video_stream_index": {
+          "title": "Video Stream Index",
+          "type": "integer"
+        },
+        "audio_stream_index": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Audio Stream Index"
+        },
+        "video_start_offset_us": {
+          "title": "Video Start Offset Us",
+          "type": "integer"
+        },
+        "audio_start_offset_us": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Audio Start Offset Us"
+        },
+        "video_end_us": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Video End Us"
+        },
+        "video_time_base": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Video Time Base"
+        },
+        "video_end_provenance": {
+          "title": "Video End Provenance",
+          "type": "string"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "audio_tracks": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Audio Tracks",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "title": "Source",
+      "type": "object"
+    },
+    "Speech": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "start_us": {
+          "title": "Start Us",
+          "type": "integer"
+        },
+        "end_us": {
+          "title": "End Us",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "asr_segment_id": {
+          "title": "Asr Segment Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "start_us",
+        "end_us",
+        "text"
+      ],
+      "title": "Speech",
+      "type": "object"
+    },
+    "VisualInterval": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "start_us": {
+          "title": "Start Us",
+          "type": "integer"
+        },
+        "end_us": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "End Us"
+        },
+        "coverage_end_us": {
+          "title": "Coverage End Us",
+          "type": "integer"
+        },
+        "representative_frame_us": {
+          "title": "Representative Frame Us",
+          "type": "integer"
+        },
+        "image_asset_id": {
+          "title": "Image Asset Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "difference_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Difference Score"
+        },
+        "word_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Word Ids",
+          "type": "array"
+        },
+        "asr_segment_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Asr Segment Ids",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "start_us",
+        "end_us",
+        "representative_frame_us",
+        "image_asset_id",
+        "reason",
+        "word_ids",
+        "asr_segment_ids",
+        "text"
+      ],
+      "title": "VisualInterval",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/Source"
+    },
+    "processing": {
+      "$ref": "#/$defs/Processing"
+    },
+    "visual_segments": {
+      "items": {
+        "$ref": "#/$defs/VisualInterval"
+      },
+      "title": "Visual Segments",
+      "type": "array"
+    },
+    "words": {
+      "items": {
+        "$ref": "#/$defs/Speech"
+      },
+      "title": "Words",
+      "type": "array"
+    },
+    "asr_segments": {
+      "items": {
+        "$ref": "#/$defs/Speech"
+      },
+      "title": "Asr Segments",
+      "type": "array"
+    },
+    "unmatched_speech": {
+      "items": {
+        "$ref": "#/$defs/Speech"
+      },
+      "title": "Unmatched Speech",
+      "type": "array"
+    },
+    "assets": {
+      "items": {
+        "$ref": "#/$defs/Asset"
+      },
+      "title": "Assets",
+      "type": "array"
+    },
+    "raw_asr": {
+      "additionalProperties": true,
+      "title": "Raw Asr",
+      "type": "object"
+    }
+  },
+  "required": [
+    "job_id",
+    "source",
+    "processing",
+    "visual_segments",
+    "words",
+    "asr_segments",
+    "unmatched_speech",
+    "assets",
+    "raw_asr"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

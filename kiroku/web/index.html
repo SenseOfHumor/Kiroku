@@ -9,6 +9,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon-owl-a1.png" />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
+    <script type="module" src="/visual.js"></script>
   </head>
   <body>
     <a class="skip" href="#workspace">Skip to workspace</a>
@@ -19,9 +20,10 @@
         ></a
       >
       <button class="nav active" id="new">
-        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>New
-        transcription
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Audio
+        Transcription
       </button>
+      <button class="nav" id="visual-tool">Visual Transcription</button>
       <div class="library-heading">
         <h2>Your library</h2>
         <span id="count">0</span>
@@ -69,6 +71,201 @@
           Already have compatible model weights? Set KIROKU_MODEL_PATH before
           starting Kiroku. See the README for details.
         </p>
+      </section>
+      <section
+        id="visual-workspace"
+        class="visual-workspace"
+        hidden
+        aria-labelledby="visual-heading"
+      >
+        <div class="section-heading">
+          <div>
+            <h1 id="visual-heading">See the recording. Keep the context.</h1>
+            <p class="muted">
+              Original frames and spoken words, together on one timeline.
+            </p>
+          </div>
+        </div>
+        <div class="visual-grid">
+          <section
+            class="source-panel visual-source"
+            aria-label="Visual transcription controls"
+          >
+            <label class="dropzone" id="visual-drop" for="visual-file"
+              ><strong id="visual-filename">Choose a video</strong
+              ><span>Drop a recording or browse</span
+              ><small>MP4, MOV, MKV, WebM · up to 4K</small
+              ><input
+                id="visual-file"
+                type="file"
+                accept="video/*,.mkv,.avi,.webm"
+            /></label>
+            <p id="visual-metadata" class="muted" role="status">
+              Inspect a video to see its streams and duration.
+            </p>
+            <div class="options">
+              <label
+                >Detection preset<select id="visual-preset">
+                  <option value="presentation">Presentation</option>
+                  <option value="screen">Screen recording</option>
+                  <option value="motion">High motion</option>
+                </select></label
+              >
+              <label
+                >Audio track<select id="visual-track">
+                  <option value="0">Default track</option>
+                </select></label
+              >
+              <label
+                >Spoken language<select id="visual-language">
+                  <option value="en">English</option>
+                  <option value="auto">Detect automatically</option>
+                  <option value="ja">Japanese</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                  <option value="hi">Hindi</option>
+                </select></label
+              >
+              <details class="advanced">
+                <summary>Detection & audio settings</summary>
+                <div class="visual-advanced">
+                  <label
+                    >Samples per second<input
+                      id="visual-fps"
+                      type="number"
+                      min="0.5"
+                      max="5"
+                      step="0.5"
+                      value="2"
+                  /></label>
+                  <label
+                    >Difference threshold<input
+                      id="visual-threshold"
+                      type="number"
+                      min="0.03"
+                      max="0.8"
+                      step="0.01"
+                      value="0.18"
+                  /></label>
+                  <small
+                    >Higher thresholds generally retain fewer frames.</small
+                  >
+                  <label
+                    >Minimum interval (seconds)<input
+                      id="visual-minimum"
+                      type="number"
+                      min="0.2"
+                      max="10"
+                      step="0.1"
+                      value="0.5"
+                  /></label>
+                  <label
+                    >Stability window (seconds)<input
+                      id="visual-stability"
+                      type="number"
+                      min="0.2"
+                      max="3"
+                      step="0.1"
+                      value="0.5"
+                  /></label>
+                  <label
+                    >Periodic snapshot (seconds; 0 disables)<input
+                      id="visual-periodic"
+                      type="number"
+                      min="0"
+                      max="300"
+                      value="60"
+                  /></label>
+                  <label
+                    >Image quality<input
+                      id="visual-quality"
+                      type="number"
+                      min="60"
+                      max="100"
+                      value="92"
+                  /></label>
+                  <label
+                    >Names & vocabulary<textarea
+                      id="visual-hint"
+                      rows="2"
+                      maxlength="1000"
+                    ></textarea>
+                  </label>
+                  <label class="switch-row"
+                    >Process sequentially to reduce resource contention<input
+                      id="visual-sequential"
+                      type="checkbox"
+                  /></label>
+                  <label class="switch-row"
+                    >Retain original audio for playback & export<input
+                      id="visual-audio"
+                      type="checkbox"
+                  /></label>
+                </div>
+              </details>
+            </div>
+            <button id="visual-start" class="primary" disabled>
+              Create visual transcript
+            </button>
+            <button id="visual-cancel" class="secondary" hidden>
+              Cancel processing
+            </button>
+            <div id="visual-progress" aria-live="polite"></div>
+            <p id="visual-status" class="job-status" role="status">
+              Choose a video to begin.
+            </p>
+            <details>
+              <summary>Saved visual transcripts</summary>
+              <div id="visual-library"></div>
+            </details>
+          </section>
+          <section
+            class="transcript-panel visual-result"
+            aria-labelledby="visual-result-title"
+          >
+            <div class="section-heading">
+              <h2 id="visual-result-title">The visual record</h2>
+              <span id="visual-frame-count" class="subtle"></span>
+            </div>
+            <label class="visual-search"
+              >Search spoken words<input
+                id="visual-search"
+                type="search"
+                placeholder="Find a phrase in this recording…"
+            /></label>
+            <div id="visual-warning" class="muted" role="status"></div>
+            <div id="visual-results" tabindex="0">
+              <div class="empty-transcript">
+                <div class="enso" aria-hidden="true"></div>
+                <h3>A place for the whole picture.</h3>
+                <p>
+                  Meaningful visual changes become chapters.<br />Spoken words
+                  stay tied to their original time.
+                </p>
+              </div>
+            </div>
+            <footer class="document-footer visual-exports">
+              <small id="visual-export-size" class="muted"
+                >HTML embeds images; ZIP bundles include their assets.</small
+              ><label class="switch-row"
+                >Include retained audio<input
+                  id="visual-export-audio"
+                  type="checkbox"
+              /></label>
+              <div>
+                <button class="secondary" id="visual-html" disabled>HTML</button
+                ><button class="secondary" id="visual-markdown" disabled>
+                  Markdown ZIP</button
+                ><button class="secondary" id="visual-json" disabled>
+                  JSON ZIP</button
+                ><button class="text-button" id="visual-delete" disabled>
+                  Delete
+                </button>
+              </div>
+            </footer>
+          </section>
+        </div>
       </section>
       <div class="workspace-content">
         <section class="intro">

@@ -101,6 +101,7 @@ class WhisperEngine:
             initial_prompt=hint or None,
             beam_size=5,
             vad_filter=True,
+            word_timestamps=True,
             condition_on_previous_text=False,
         )
         result = {"language": info.language, "segments": []}
@@ -108,7 +109,20 @@ class WhisperEngine:
             on_progress(result, 0, duration)
         for segment in segments:
             result["segments"].append(
-                {"start": segment.start, "end": segment.end, "text": segment.text}
+                {
+                    "start": segment.start,
+                    "end": segment.end,
+                    "text": segment.text,
+                    "words": [
+                        {
+                            "start": w.start,
+                            "end": w.end,
+                            "word": w.word,
+                            "probability": w.probability,
+                        }
+                        for w in (segment.words or [])
+                    ],
+                }
             )
             if on_progress:
                 on_progress(result, min(segment.end, duration), duration)
@@ -189,6 +203,14 @@ def owned_segments(
                         "start": max(start, offset + keep[0]["start"]),
                         "end": min(end, offset + keep[-1]["end"]),
                         "text": "".join(word["word"] for word in keep),
+                        "words": [
+                            {
+                                **word,
+                                "start": offset + word["start"],
+                                "end": offset + word["end"],
+                            }
+                            for word in keep
+                        ],
                     }
                 )
         elif start <= offset + (segment["start"] + segment["end"]) / 2 < end:

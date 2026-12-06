@@ -19,7 +19,7 @@ def main():
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto("http://127.0.0.1:8765")
         page.locator("#file").set_input_files(source)
-        page.locator(".advanced summary").click()
+        page.locator(".workspace-content .advanced summary").click()
         page.locator("#hint").fill("Kiroku")
         page.locator("#autosave").check()
         page.locator("#transcribe").click()
