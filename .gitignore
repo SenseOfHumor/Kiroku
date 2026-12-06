@@ -15,3 +15,13 @@ models/
 *.sqlite3
 *.sqlite3-*
 artifacts/
+
+# Reinstallable local tooling and per-developer state.
+.agents/skills/impeccable/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/hook.runtime.json
+.impeccable/hook.audit.ndjson
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/

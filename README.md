@@ -163,6 +163,18 @@ No Node toolchain or frontend build is needed. Web assets are served directly; r
 
 **Troubleshooting:** missing model → open model settings; failed download → check internet/free space and retry; no audio → verify the media contains a supported audio track; unexpected transcription → select the correct language and review the vocabulary hint; busy queue → let an existing job finish. CPU transcription on non-Apple systems may be substantially slower.
 
+### Design tooling
+
+The shared Impeccable configuration, Codex hooks, design tokens and component examples are committed. The full visual specification is in [.impeccable/design-full.md](.impeccable/design-full.md); DESIGN.md keeps a small index and machine-readable tokens.
+
+To enable the same edit checks after cloning:
+
+```sh
+npx impeccable install --providers=codex --scope=project --yes
+```
+
+The installed skill files and per-developer consent/cache files stay local. Reload the coding-agent session after installation so it loads the hooks. The app itself needs none of this tooling to run. Browser validation in `scripts/layout_check.py` checks primary-button contrast in both default and hover states; the one documented HTML detector exception is a verified false pairing of the global text and brand colors.
+
 ## License
 
 **Proprietary · all rights reserved.** This is source-available for evaluation under the narrow permission in [LICENSE](LICENSE); it is not open source. Redistribution, commercial use, hosted services, derivative distribution, sublicensing, and model training on this code are prohibited without the copyright holder's written permission. The copyright holder retains full rights to their own project.

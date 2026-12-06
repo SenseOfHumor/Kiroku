@@ -1,0 +1,25 @@
+{
+  "hook": {
+    "enabled": true,
+    "limits": {
+      "maxFindings": 5,
+      "maxChars": 8000
+    }
+  },
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "kiroku/web/index.html"
+        ],
+        "createdAt": "2026-12-06T07:31:41.907Z",
+        "reason": "Verified false positive: the detector pairs the global body foreground with the raw brand accent although no text uses that combination. Rendered primary text uses white on #535fbd and #5965c7; explicit browser contrast checks cover both states."
+      }
+    ]
+  }
+}

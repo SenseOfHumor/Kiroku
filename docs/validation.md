@@ -68,3 +68,9 @@ uv run python scripts/layout_check.py
 ffmpeg -nostdin -v error -y -i artifacts/smoke.aiff -ar 16000 -ac 1 artifacts/model-life.wav
 uv run python -m scripts.runtime_check
 ```
+
+## Final Impeccable maintenance
+
+Doctor reports no findings, with rule registry validation available. Codex PostToolUse and Stop hooks are installed and enabled. DESIGN.md includes the complete observed color/type/radius ramps and a compact index; the full visual specification and five rendered component examples live in .impeccable. Reinstallable provider skills and local consent/runtime caches are ignored by Git. The build preference is code-first, following the user's delegated fast implementation direction.
+
+The manual design scan reports no remaining findings. One file-scoped low-contrast exception records a proven false positive in the HTML scanner: the global body text is not drawn on the raw brand accent. The browser regression script now measures actual primary-button foreground/background contrast for both default and hover states, independently of that exception.

@@ -1,9 +1,26 @@
 """Browser check for compact layout, clipboard, and independent pane scroll."""
 
+import re
 import uuid
 
 import httpx
 from playwright.sync_api import expect, sync_playwright
+
+
+def contrast(foreground: str, background: str) -> float:
+    def luminance(color):
+        channels = [int(v) / 255 for v in re.findall(r"\d+", color)[:3]]
+        linear = [
+            v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+            for v in channels
+        ]
+        return sum(
+            v * weight
+            for v, weight in zip(linear, (0.2126, 0.7152, 0.0722), strict=True)
+        )
+
+    light, dark = sorted((luminance(foreground), luminance(background)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
 
 
 def main():
@@ -28,6 +45,18 @@ def main():
             page.goto("http://127.0.0.1:8765")
             page.locator(".library-item", has_text="Clipboard check").click()
             expect(page.locator("#editor")).to_have_value(markdown)
+            primary = page.locator("#transcribe")
+            primary.evaluate("el => el.disabled = false")
+            for state in ("default", "hover"):
+                if state == "hover":
+                    primary.hover()
+                colors = primary.evaluate(
+                    "el => { const s=getComputedStyle(el); return [s.color,s.backgroundColor]; }"
+                )
+                ratio = contrast(*colors)
+                assert ratio >= 4.5, (state, colors, ratio)
+                print(f"Primary {state} contrast: {ratio:.2f}:1")
+            primary.evaluate("el => el.disabled = true")
             page.locator("#copy").click()
             assert page.evaluate("navigator.clipboard.readText()") == markdown
             expect(page.locator("#copy")).to_have_text("Copied!")

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T07:31:41.945450+00:00",
+  "title": "Design System: Kiroku",
+  "extensions": {
+    "motion": [
+      {
+        "name": "state-transition",
+        "value": "180ms ease",
+        "purpose": "Drop target and control feedback; disabled for reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact-desktop",
+        "value": "1150px"
+      },
+      {
+        "name": "stacked",
+        "value": "900px"
+      },
+      {
+        "name": "mobile",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "description": "Primary action",
+      "html": "<button class=\"ds-primary\">Transcribe recording</button>",
+      "css": ".ds-primary{font:500 12px -apple-system,sans-serif;background:#535fbd;color:#fff;padding:9px 12px;border:0;border-radius:8px;min-height:40px;cursor:pointer}.ds-primary:hover{background:#5965c7}.ds-primary:focus-visible{outline:2px solid #828fff;outline-offset:3px}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "description": "Secondary action",
+      "html": "<button class=\"ds-secondary\">Copy transcript</button>",
+      "css": ".ds-secondary{font:500 12px -apple-system,sans-serif;background:var(--surface3,#18191a);color:var(--ink,#f7f8f8);padding:8px 10px;border:1px solid var(--line,#23252a);border-radius:8px;cursor:pointer}.ds-secondary:hover{background:#23252a}.ds-secondary:focus-visible{outline:2px solid #828fff;outline-offset:3px}",
+      "refersTo": "button-secondary"
+    },
+    {
+      "name": "Text input",
+      "kind": "input",
+      "description": "Text input",
+      "html": "<label class=\"ds-label\">Transcript title<input class=\"ds-input\" value=\"Meeting notes\"></label>",
+      "css": ".ds-label{font:12px -apple-system,sans-serif;color:var(--ink,#f7f8f8)}.ds-input{display:block;margin-top:6px;padding:9px 10px;border:1px solid var(--line,#23252a);border-radius:6px;background:var(--surface2,#141516);color:var(--ink,#f7f8f8);font:12px -apple-system,sans-serif}.ds-input:focus-visible{outline:2px solid #828fff;outline-offset:3px}",
+      "refersTo": "text-input"
+    },
+    {
+      "name": "Library navigation",
+      "kind": "nav",
+      "description": "Library navigation",
+      "html": "<button class=\"ds-nav\">New transcription</button>",
+      "css": ".ds-nav{font:12px -apple-system,sans-serif;background:var(--surface3,#18191a);color:var(--ink,#f7f8f8);padding:10px;border:1px solid var(--line,#23252a);border-radius:8px;min-height:40px;cursor:pointer}.ds-nav:hover{background:#202124}.ds-nav:focus-visible{outline:2px solid #828fff;outline-offset:3px}"
+    },
+    {
+      "name": "Audio progress",
+      "kind": "custom",
+      "description": "Audio progress",
+      "html": "<label class=\"ds-progress-label\">Transcribing \u00b7 46%<progress class=\"ds-progress\" value=\"46\" max=\"100\"></progress></label>",
+      "css": ".ds-progress-label{font:12px -apple-system,sans-serif;color:var(--ink,#f7f8f8)}.ds-progress{display:block;width:100%;height:5px;margin-top:8px;accent-color:var(--accent,#5e6ad2)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A quiet place for every word",
+    "overview": "Japanese zen restraint, expressed through dark surfaces, quiet spacing and English interface copy.",
+    "keyCharacteristics": [
+      "compact workbench",
+      "local processing",
+      "readable transcripts",
+      "restrained lavender"
+    ]
+  }
+}
