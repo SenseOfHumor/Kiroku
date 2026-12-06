@@ -507,6 +507,13 @@ def test_api_upload_probe_export_delete_and_invalid_settings(
     assert client.get(f"/api/visual/jobs/{id}/assets/frame0000").status_code == 200
     assert client.get(f"/api/visual/jobs/{id}/assets/unknown").status_code == 404
     assert client.get(f"/api/visual/jobs/{id}/export/html").status_code == 200
+    prepared = client.post(f"/api/visual/jobs/{id}/export/html")
+    assert prepared.status_code == 200
+    downloaded = client.get(prepared.json()["url"])
+    assert (
+        downloaded.status_code == 200
+        and "attachment" in downloaded.headers["content-disposition"]
+    )
     assert client.get(f"/api/visual/jobs/{id}/export/evil").status_code == 422
     assert any(x["id"] == id for x in client.get("/api/visual/library").json())
     assert client.delete(f"/api/visual/jobs/{id}").status_code == 204
@@ -547,3 +554,68 @@ def test_color_only_update_and_final_boundary():
     ]
     result = align("test", {}, Settings(), intervals(), assets, raw, [], "complete")
     assert result.unmatched_speech[0]["text"] == "exact final"
+
+
+def test_portable_audio_embeds_pcm_and_migrates_saved_aac(tmp_path):
+    import base64
+    import io
+    import re
+    import wave
+
+    from kiroku.visual.audio import portable_audio
+
+    directory = tmp_path / "audio-result"
+    (directory / "audio").mkdir(parents=True)
+    source = directory / "audio/source.wav"
+    with wave.open(str(source), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.setframerate(16000)
+        wav.writeframes(b"\x00\x00" * 16000)
+    asset = {
+        "id": "audio-source",
+        "path": "audio/source.wav",
+        "mime_type": "audio/wav",
+        "size_bytes": source.stat().st_size,
+        "start_us": 250000,
+    }
+    assert portable_audio(directory, asset) == asset
+    doc = align(
+        "audio", {"filename": "Sample"}, Settings(), [], [asset], {}, [], "complete"
+    ).model_dump()
+    report = export(directory, doc, "html", True).read_text()
+    encoded = re.search(r"data:audio/wav;base64,([^\"]+)", report)[1]
+    with wave.open(io.BytesIO(base64.b64decode(encoded))) as wav:
+        assert wav.getframerate() == 16000 and wav.getnframes() == 16000
+    assert doc["assets"][0]["path"] == "audio/source.wav"
+    if shutil.which("ffmpeg"):
+        aac = directory / "audio/old.m4a"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-i", str(source), "-c:a", "aac", str(aac)],
+            check=True,
+        )
+        legacy = {
+            **asset,
+            "path": "audio/old.m4a",
+            "mime_type": "audio/mp4",
+            "size_bytes": aac.stat().st_size,
+        }
+        converted = portable_audio(directory, legacy)
+        assert converted["mime_type"] == "audio/wav" and converted["start_us"] == 250000
+        assert (directory / converted["path"]).read_bytes().startswith(b"RIFF")
+
+
+def test_contact_sheet_is_bounded_for_many_frames(tmp_path):
+    from kiroku.visual.overview import create_overview
+
+    (tmp_path / "frames").mkdir()
+    image(80).save(tmp_path / "frames/frame.webp")
+    manifest = {
+        "visual_segments": [{"image_asset_id": "same"} for _ in range(2000)],
+        "assets": [{"id": "same", "path": "frames/frame.webp"}],
+    }
+    path = create_overview(tmp_path, manifest)
+    with Image.open(path) as overview:
+        assert overview.size == (1280, 720)
+    assert path.stat().st_size < 100000
+    assert create_overview(tmp_path, manifest) == path

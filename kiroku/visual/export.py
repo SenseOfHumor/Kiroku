@@ -9,13 +9,14 @@ import zipfile
 from pathlib import Path
 
 from kiroku.config import MAX_VISUAL_EXPORT
+from kiroku.visual.audio import portable_audio
 
 OFFLINE_SCRIPT = """const search=document.getElementById('search');
 search.addEventListener('input',()=>{const q=search.value.toLocaleLowerCase();
 document.querySelectorAll('.segment,.unmatched').forEach(el=>{
 el.hidden=!(el.querySelector('.spoken')||el).textContent.toLocaleLowerCase().includes(q);});});
 document.querySelectorAll('[data-audio-start]').forEach(button=>button.addEventListener('click',()=>{
-const player=document.getElementById('original-audio');if(player){player.currentTime=Number(button.dataset.audioStart);player.play().catch(()=>{});}}));"""
+const player=document.getElementById('original-audio');if(player){const play=()=>{player.currentTime=Number(button.dataset.audioStart);player.play().catch(()=>{document.getElementById('audio-status').textContent='Use the audio controls to start playback.';});};if(player.readyState>=1)play();else{player.addEventListener('loadedmetadata',play,{once:true});player.load();}}}));"""
 SCRIPT_HASH = base64.b64encode(
     hashlib.sha256(OFFLINE_SCRIPT.encode()).digest()
 ).decode()
@@ -38,6 +39,12 @@ def markdown_text(text):
     )
 
 
+def export_name(kind, include_audio):
+    return (
+        f"transcript-{kind}-{int(include_audio)}.{'html' if kind == 'html' else 'zip'}"
+    )
+
+
 def export(directory: Path, manifest: dict, kind: str, include_audio=False):
     if include_audio and not any(
         a["mime_type"].startswith("audio/") for a in manifest["assets"]
@@ -50,6 +57,10 @@ def export(directory: Path, manifest: dict, kind: str, include_audio=False):
         for a in manifest["assets"]
         if include_audio or not a["mime_type"].startswith("audio/")
     ]
+    assets = [
+        portable_audio(directory, a) if a["mime_type"].startswith("audio/") else dict(a)
+        for a in assets
+    ]
     size = sum(a["size_bytes"] for a in assets)
     estimated = (size * 4 // 3 if kind == "html" else size) + len(
         json.dumps(manifest).encode()
@@ -60,10 +71,7 @@ def export(directory: Path, manifest: dict, kind: str, include_audio=False):
         )
     output = directory / "exports"
     output.mkdir(exist_ok=True)
-    target = (
-        output
-        / f"transcript-{kind}-{int(include_audio)}.{'html' if kind == 'html' else 'zip'}"
-    )
+    target = output / export_name(kind, include_audio)
     temp = target.with_suffix(".tmp")
     document = json.loads(json.dumps(manifest))
     document["assets"] = assets
@@ -81,7 +89,7 @@ def export(directory: Path, manifest: dict, kind: str, include_audio=False):
         if kind == "html":
             with temp.open("w", encoding="utf-8") as out:
                 out.write(
-                    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; media-src data:; script-src SCRIPT_HASH_PLACEHOLDER; style-src \'unsafe-inline\'; base-uri \'none\'"><title>Kiroku visual transcript</title><style>body{background:#0f1011;color:#f7f8f8;font:16px system-ui;max-width:960px;margin:40px auto;padding:16px}img{max-width:100%;height:auto}section{margin:40px 0}p{white-space:pre-wrap;line-height:1.7}small{color:#a3a8b1}audio{width:100%}input,button{font:inherit;padding:8px;margin:8px 0}nav{display:flex;gap:12px;flex-wrap:wrap}a{color:#a3b0ff}section[hidden],p[hidden]{display:none}</style>'.replace(
+                    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; media-src data:; script-src SCRIPT_HASH_PLACEHOLDER; style-src \'unsafe-inline\'; base-uri \'none\'"><title>Kiroku visual transcript</title><style>body{background:#ffffff;color:#292a2e;font:16px system-ui;max-width:960px;margin:40px auto;padding:16px}img{max-width:100%;height:auto}section{margin:40px 0}p{white-space:pre-wrap;line-height:1.7}small{color:#60646c}audio{width:100%}input,button{font:inherit;padding:8px;margin:8px 0}nav{display:flex;gap:12px;flex-wrap:wrap}a{color:#1868db}button,input{border:1px solid #e4e2e7;border-radius:14px;background:#ffffff;color:#292a2e}button{cursor:pointer}img{border-radius:14px}pre{white-space:pre-wrap;overflow-wrap:anywhere}section{border-bottom:1px solid #e4e2e7;padding-bottom:24px}section[hidden],p[hidden]{display:none}</style>'.replace(
                         "SCRIPT_HASH_PLACEHOLDER", "'sha256-" + SCRIPT_HASH + "'"
                     )
                 )
@@ -122,6 +130,15 @@ def export(directory: Path, manifest: dict, kind: str, include_audio=False):
                 audio_asset = next(
                     (a for a in assets if a["mime_type"].startswith("audio/")), None
                 )
+                for a in assets:
+                    if a["mime_type"].startswith("audio/"):
+                        out.write(
+                            f'<p>Original audio · select a timestamp to listen.</p><audio id="original-audio" controls preload="metadata" src="data:{a["mime_type"]};base64,'
+                        )
+                        with safe_asset(a).open("rb") as audio:
+                            while chunk := audio.read(3 * 16384):
+                                out.write(base64.b64encode(chunk).decode())
+                        out.write('"></audio><p id="audio-status" role="status"></p>')
                 for v in document["visual_segments"]:
                     a = by_id[v["image_asset_id"]]
                     out.write(
@@ -143,15 +160,6 @@ def export(directory: Path, manifest: dict, kind: str, include_audio=False):
                             f'<button type="button" data-audio-start="{audio_start}">Play original audio from here</button>'
                         )
                     out.write("</section>")
-                for a in assets:
-                    if a["mime_type"].startswith("audio/"):
-                        out.write(
-                            '<p>Original audio track; use timestamps above to navigate.</p><audio id="original-audio" controls src="data:audio/mp4;base64,'
-                        )
-                        with safe_asset(a).open("rb") as audio:
-                            while chunk := audio.read(3 * 16384):
-                                out.write(base64.b64encode(chunk).decode())
-                        out.write('"></audio>')
                 out.write(
                     "<h2>Unmatched speech</h2>"
                     + "".join(

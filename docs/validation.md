@@ -1,5 +1,22 @@
 # Validation
 
+## Current Loom-inspired workbench
+
+The current build uses the supplied Loom analysis, a compact white/cobalt interface, local Plus Jakarta Sans, and Basic/Advanced modes. The older sections below record earlier builds; their dark-theme screenshots and historical test counts do not describe the current UI.
+
+- 45 unit tests pass, including native timing/alignment, no-loss ownership, cancellation/partial results, bounded 2,000-frame atlas, WAV portability, legacy AAC compatibility, strict all-severity security gates and malformed scanner outputs.
+- Audio browser regression verifies real MLX transcription, autosave/edit/copy/download, safe preview, library switching and preservation of current work when returning from Visual.
+- Visual browser regression verifies model output, mode-toggle value retention, all frames within a non-scrolling overview, full-frame dialog, selected-frame announcement, search, default audio inclusion, prepared streaming downloads and confirmed deletion/cancellation.
+- The committed HTML sample contains original synthetic lecture frames and actual local Whisper output. Chromium and WebKit both load it offline, play embedded PCM WAV, seek from the second frame at 5 seconds, search text and make zero external requests.
+- Five desktop layout checks pass: 1366×768, 1280×720, 1440×900, 1024×768 and 1920×1080; mobile has no horizontal overflow. Primary text contrast is 5.20:1 by default and 7.09:1 on hover.
+- Impeccable reviewed six actual Audio/Visual renders (1366×768, 1280×720 and mobile 390×844). Its three interaction findings were corrected and scored resolved at the reviewed scope.
+
+Run `uv run pytest -q`, Ruff as listed in README, and optionally install Chromium/WebKit with `uv run playwright install chromium webkit`. Browser scripts are `scripts/browser_check.py`, `scripts/visual_check.py`, `scripts/layout_check.py` and `scripts/offline_check.py`. The first two require the already-installed model and synthetic smoke fixture below; the offline check uses the committed downloadable sample without inference.
+
+`docs/visual-overview.png` and `docs/audio-studio.png` are actual local Chromium captures, with origins embedded in PNG metadata. The owl is the unchanged selected A1. Fonts include their original OFL notice. No replacement app mockup or new generated character art was used.
+
+## Earlier validation history
+
 Validated locally on Apple silicon macOS with 24 GB unified memory. Whisper large-v3 MLX weights were downloaded to the standard Hugging Face cache and exercised through the actual local API and browser. No cloud inference service was used.
 
 ## Checks completed

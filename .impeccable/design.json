@@ -1,18 +1,236 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T07:31:41.945450+00:00",
+  "generatedAt": "2026-12-06T20:49:35.353003+00:00",
   "title": "Design System: Kiroku",
   "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Cobalt",
+        "canonical": "#1868db",
+        "tonalRamp": [
+          "oklch(15% 0.036 260)",
+          "oklch(27% 0.09 260)",
+          "oklch(39% 0.144 260)",
+          "oklch(51% 0.18 260)",
+          "oklch(63% 0.162 260)",
+          "oklch(75% 0.11699999999999999 260)",
+          "oklch(87% 0.063 260)",
+          "oklch(95% 0.018 260)"
+        ]
+      },
+      "hover": {
+        "role": "primary",
+        "displayName": "Deep cobalt",
+        "canonical": "#1254b5",
+        "tonalRamp": [
+          "oklch(15% 0.036 260)",
+          "oklch(27% 0.09 260)",
+          "oklch(39% 0.144 260)",
+          "oklch(51% 0.18 260)",
+          "oklch(63% 0.162 260)",
+          "oklch(75% 0.11699999999999999 260)",
+          "oklch(87% 0.063 260)",
+          "oklch(95% 0.018 260)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "White paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.0016 270)",
+          "oklch(27% 0.004 270)",
+          "oklch(39% 0.0064 270)",
+          "oklch(51% 0.008 270)",
+          "oklch(63% 0.007200000000000001 270)",
+          "oklch(75% 0.005200000000000001 270)",
+          "oklch(87% 0.0028 270)",
+          "oklch(95% 0.0008 270)"
+        ]
+      },
+      "soft": {
+        "role": "neutral",
+        "displayName": "Soft grey",
+        "canonical": "#f0f1f2",
+        "tonalRamp": [
+          "oklch(15% 0.0016 270)",
+          "oklch(27% 0.004 270)",
+          "oklch(39% 0.0064 270)",
+          "oklch(51% 0.008 270)",
+          "oklch(63% 0.007200000000000001 270)",
+          "oklch(75% 0.005200000000000001 270)",
+          "oklch(87% 0.0028 270)",
+          "oklch(95% 0.0008 270)"
+        ]
+      },
+      "blue-soft": {
+        "role": "neutral",
+        "displayName": "Blue wash",
+        "canonical": "#e9f2fe",
+        "tonalRamp": [
+          "oklch(15% 0.036 260)",
+          "oklch(27% 0.09 260)",
+          "oklch(39% 0.144 260)",
+          "oklch(51% 0.18 260)",
+          "oklch(63% 0.162 260)",
+          "oklch(75% 0.11699999999999999 260)",
+          "oklch(87% 0.063 260)",
+          "oklch(95% 0.018 260)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Charcoal ink",
+        "canonical": "#292a2e",
+        "tonalRamp": [
+          "oklch(15% 0.0016 270)",
+          "oklch(27% 0.004 270)",
+          "oklch(39% 0.0064 270)",
+          "oklch(51% 0.008 270)",
+          "oklch(63% 0.007200000000000001 270)",
+          "oklch(75% 0.005200000000000001 270)",
+          "oklch(87% 0.0028 270)",
+          "oklch(95% 0.0008 270)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Readable grey",
+        "canonical": "#60646c",
+        "tonalRamp": [
+          "oklch(15% 0.0016 270)",
+          "oklch(27% 0.004 270)",
+          "oklch(39% 0.0064 270)",
+          "oklch(51% 0.008 270)",
+          "oklch(63% 0.007200000000000001 270)",
+          "oklch(75% 0.005200000000000001 270)",
+          "oklch(87% 0.0028 270)",
+          "oklch(95% 0.0008 270)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Pale hairline",
+        "canonical": "#e4e2e7",
+        "tonalRamp": [
+          "oklch(15% 0.0016 270)",
+          "oklch(27% 0.004 270)",
+          "oklch(39% 0.0064 270)",
+          "oklch(51% 0.008 270)",
+          "oklch(63% 0.007200000000000001 270)",
+          "oklch(75% 0.005200000000000001 270)",
+          "oklch(87% 0.0028 270)",
+          "oklch(95% 0.0008 270)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Error red",
+        "canonical": "#a32b36",
+        "tonalRamp": [
+          "oklch(15% 0.028000000000000004 20)",
+          "oklch(27% 0.07 20)",
+          "oklch(39% 0.11200000000000002 20)",
+          "oklch(51% 0.14 20)",
+          "oklch(63% 0.12600000000000003 20)",
+          "oklch(75% 0.09100000000000001 20)",
+          "oklch(87% 0.049 20)",
+          "oklch(95% 0.014000000000000002 20)"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Text selection wash",
+        "canonical": "#c5dcfa",
+        "tonalRamp": [
+          "oklch(15% 0.008 260)",
+          "oklch(27% 0.02 260)",
+          "oklch(39% 0.032 260)",
+          "oklch(51% 0.04 260)",
+          "oklch(63% 0.036 260)",
+          "oklch(75% 0.026 260)",
+          "oklch(87% 0.014 260)",
+          "oklch(95% 0.004 260)"
+        ]
+      },
+      "drop-border": {
+        "role": "neutral",
+        "displayName": "Upload outline",
+        "canonical": "#a5c4ee",
+        "tonalRamp": [
+          "oklch(15% 0.008 260)",
+          "oklch(27% 0.02 260)",
+          "oklch(39% 0.032 260)",
+          "oklch(51% 0.04 260)",
+          "oklch(63% 0.036 260)",
+          "oklch(75% 0.026 260)",
+          "oklch(87% 0.014 260)",
+          "oklch(95% 0.004 260)"
+        ]
+      },
+      "drop-hover": {
+        "role": "neutral",
+        "displayName": "Upload hover wash",
+        "canonical": "#dceafd",
+        "tonalRamp": [
+          "oklch(15% 0.008 260)",
+          "oklch(27% 0.02 260)",
+          "oklch(39% 0.032 260)",
+          "oklch(51% 0.04 260)",
+          "oklch(63% 0.036 260)",
+          "oklch(75% 0.026 260)",
+          "oklch(87% 0.014 260)",
+          "oklch(95% 0.004 260)"
+        ]
+      },
+      "inactive": {
+        "role": "neutral",
+        "displayName": "Inactive control grey",
+        "canonical": "#bcc2cb",
+        "tonalRamp": [
+          "oklch(15% 0.008 260)",
+          "oklch(27% 0.02 260)",
+          "oklch(39% 0.032 260)",
+          "oklch(51% 0.04 260)",
+          "oklch(63% 0.036 260)",
+          "oklch(75% 0.026 260)",
+          "oklch(87% 0.014 260)",
+          "oklch(95% 0.004 260)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "body": {
+        "displayName": "Compact body",
+        "purpose": "Working UI and readable review content. Plus Jakarta Sans is the supplied Loom brief\u2019s explicit Charlie substitute."
+      },
+      "headline": {
+        "displayName": "Friendly headline",
+        "purpose": "Workspace introduction; reduced to 28px in compact layouts."
+      },
+      "label": {
+        "displayName": "Control label",
+        "purpose": "Concise visible labels and status."
+      }
+    },
+    "shadows": [
+      {
+        "name": "settings-overlay",
+        "value": "0 16px 48px #292a2e24",
+        "purpose": "Lift settings above the studio."
+      }
+    ],
     "motion": [
       {
-        "name": "state-transition",
-        "value": "180ms ease",
-        "purpose": "Drop target and control feedback; disabled for reduced motion."
+        "name": "switch-thumb",
+        "value": "transform 0.15s ease-out",
+        "purpose": "Checkbox state feedback; disabled for reduced motion."
       }
     ],
     "breakpoints": [
       {
-        "name": "compact-desktop",
+        "name": "narrow-desktop",
         "value": "1150px"
       },
       {
@@ -27,52 +245,82 @@
   },
   "components": [
     {
-      "name": "Primary action",
+      "name": "Primary Button",
       "kind": "button",
-      "description": "Primary action",
-      "html": "<button class=\"ds-primary\">Transcribe recording</button>",
-      "css": ".ds-primary{font:500 12px -apple-system,sans-serif;background:#535fbd;color:#fff;padding:9px 12px;border:0;border-radius:8px;min-height:40px;cursor:pointer}.ds-primary:hover{background:#5965c7}.ds-primary:focus-visible{outline:2px solid #828fff;outline-offset:3px}",
+      "description": "Primary Button in the local studio.",
+      "html": "<button class=\"ds-primary\">Download</button>",
+      "css": ".ds-primary{font-family:\"Plus Jakarta Sans\",sans-serif;font-size:13px;font-weight:600;background:var(--accent,#1868db);color:#fff;border:1px solid transparent;border-radius:9999px;padding:8px 16px;min-height:38px;cursor:pointer}.ds-primary:hover{background:var(--hover,#1254b5)}.ds-primary:focus-visible{outline:3px solid var(--accent,#1868db);outline-offset:3px}.ds-primary:active{filter:brightness(.97)}",
       "refersTo": "button-primary"
     },
     {
-      "name": "Secondary action",
+      "name": "Secondary Button",
       "kind": "button",
-      "description": "Secondary action",
-      "html": "<button class=\"ds-secondary\">Copy transcript</button>",
-      "css": ".ds-secondary{font:500 12px -apple-system,sans-serif;background:var(--surface3,#18191a);color:var(--ink,#f7f8f8);padding:8px 10px;border:1px solid var(--line,#23252a);border-radius:8px;cursor:pointer}.ds-secondary:hover{background:#23252a}.ds-secondary:focus-visible{outline:2px solid #828fff;outline-offset:3px}",
-      "refersTo": "button-secondary"
+      "description": "Secondary Button in the local studio.",
+      "html": "<button class=\"ds-secondary\">Download</button>",
+      "css": ".ds-secondary{font-family:\"Plus Jakarta Sans\",sans-serif;font-size:13px;font-weight:600;background:var(--canvas,#fff);color:var(--ink,#292a2e);border:1px solid var(--line,#e4e2e7);border-radius:9999px;padding:8px 16px;min-height:38px;cursor:pointer}.ds-secondary:hover{background:var(--soft,#f0f1f2)}.ds-secondary:focus-visible{outline:3px solid var(--accent,#1868db);outline-offset:3px}.ds-secondary:active{filter:brightness(.97)}"
     },
     {
-      "name": "Text input",
+      "name": "Text Field",
       "kind": "input",
-      "description": "Text input",
-      "html": "<label class=\"ds-label\">Transcript title<input class=\"ds-input\" value=\"Meeting notes\"></label>",
-      "css": ".ds-label{font:12px -apple-system,sans-serif;color:var(--ink,#f7f8f8)}.ds-input{display:block;margin-top:6px;padding:9px 10px;border:1px solid var(--line,#23252a);border-radius:6px;background:var(--surface2,#141516);color:var(--ink,#f7f8f8);font:12px -apple-system,sans-serif}.ds-input:focus-visible{outline:2px solid #828fff;outline-offset:3px}",
-      "refersTo": "text-input"
+      "description": "Text Field in the local studio.",
+      "html": "<label class=\"ds-label\">Spoken language<input class=\"ds-field\" value=\"English\"></label>",
+      "css": ".ds-label{display:grid;gap:6px;font-family:\"Plus Jakarta Sans\",sans-serif;font-size:13px;font-weight:600;font-size:12px}.ds-field{font-family:\"Plus Jakarta Sans\",sans-serif;font-size:13px;background:var(--canvas,#fff);color:var(--ink,#292a2e);padding:9px 12px;border:1px solid var(--line,#e4e2e7);border-radius:12px}.ds-field:hover{border-color:var(--muted,#60646c)}.ds-field:focus-visible{outline:3px solid var(--accent,#1868db);outline-offset:3px}"
     },
     {
-      "name": "Library navigation",
+      "name": "Tool Navigation",
       "kind": "nav",
-      "description": "Library navigation",
-      "html": "<button class=\"ds-nav\">New transcription</button>",
-      "css": ".ds-nav{font:12px -apple-system,sans-serif;background:var(--surface3,#18191a);color:var(--ink,#f7f8f8);padding:10px;border:1px solid var(--line,#23252a);border-radius:8px;min-height:40px;cursor:pointer}.ds-nav:hover{background:#202124}.ds-nav:focus-visible{outline:2px solid #828fff;outline-offset:3px}"
+      "description": "Tool Navigation in the local studio.",
+      "html": "<nav aria-label=\"Tools\"><button class=\"ds-nav\" aria-pressed=\"true\">Visual transcription</button></nav>",
+      "css": ".ds-nav{font-family:\"Plus Jakarta Sans\",sans-serif;font-size:13px;font-weight:600;color:var(--accent,#1868db);background:var(--canvas,#fff);border:0;border-radius:14px;padding:10px 12px;min-height:44px}.ds-nav:hover{background:var(--blue-soft,#e9f2fe)}.ds-nav:focus-visible{outline:3px solid var(--accent,#1868db);outline-offset:3px}"
     },
     {
-      "name": "Audio progress",
+      "name": "Local Model Status",
+      "kind": "chip",
+      "description": "Local Model Status in the local studio.",
+      "html": "<span class=\"ds-status\">Whisper large-v3 \u00b7 local</span>",
+      "css": ".ds-status{font-family:\"Plus Jakarta Sans\",sans-serif;font-size:13px;font-weight:600;font-size:12px;background:var(--blue-soft,#e9f2fe);color:var(--accent,#1868db);padding:6px 12px;border-radius:9999px;display:inline-block}"
+    },
+    {
+      "name": "Review Panel",
+      "kind": "card",
+      "description": "Review Panel in the local studio.",
+      "html": "<section class=\"ds-panel\"><h2>Your transcript</h2><p>Review, edit, and take it with you.</p></section>",
+      "css": ".ds-panel{font-family:\"Plus Jakarta Sans\",sans-serif;background:var(--surface,#fff);color:var(--ink,#292a2e);border:1px solid var(--line,#e4e2e7);border-radius:24px;padding:20px}.ds-panel h2{font-size:15px;margin:0;font-weight:700}.ds-panel p{font-size:13px;color:var(--muted,#60646c)}"
+    },
+    {
+      "name": "Basic Advanced Disclosure",
       "kind": "custom",
-      "description": "Audio progress",
-      "html": "<label class=\"ds-progress-label\">Transcribing \u00b7 46%<progress class=\"ds-progress\" value=\"46\" max=\"100\"></progress></label>",
-      "css": ".ds-progress-label{font:12px -apple-system,sans-serif;color:var(--ink,#f7f8f8)}.ds-progress{display:block;width:100%;height:5px;margin-top:8px;accent-color:var(--accent,#5e6ad2)}"
+      "description": "Basic Advanced Disclosure in the local studio.",
+      "html": "<div class=\"ds-mode\" role=\"group\" aria-label=\"Settings mode\"><button aria-pressed=\"true\">Basic</button><button aria-pressed=\"false\">Advanced</button></div>",
+      "css": ".ds-mode{display:flex;gap:4px;background:var(--soft,#f0f1f2);border-radius:9999px;padding:4px}.ds-mode button{font-family:\"Plus Jakarta Sans\",sans-serif;font-size:13px;font-weight:600;font-size:12px;color:var(--muted,#60646c);background:transparent;border:0;border-radius:9999px;min-height:32px;padding:6px 14px;flex:1}.ds-mode button[aria-pressed=true]{background:var(--canvas,#fff);color:var(--ink,#292a2e)}.ds-mode button:hover{background:var(--blue-soft,#e9f2fe)}.ds-mode button:focus-visible{outline:3px solid var(--accent,#1868db);outline-offset:3px}"
     }
   ],
   "narrative": {
-    "northStar": "A quiet place for every word",
-    "overview": "Japanese zen restraint, expressed through dark surfaces, quiet spacing and English interface copy.",
+    "northStar": "The Friendly Local Studio",
+    "overview": "Kiroku is a friendly local studio: crisp white paper, confident cobalt actions and soft rounded containers. Its Loom-inspired warmth supports a compact working interface, with recording controls and review content clearly separated. Simplicity means showing essential decisions first and exposing fine controls through Basic/Advanced disclosure.",
     "keyCharacteristics": [
-      "compact workbench",
-      "local processing",
-      "readable transcripts",
-      "restrained lavender"
+      "White paper, cobalt actions and readable neutral text.",
+      "Compact operation with progressive disclosure.",
+      "Soft panels, pill controls and original evidence."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Cobalt communicates action and state; the owl's retained artwork is an identity asset, not a second interface accent.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do use cobalt for primary actions, links, selection and visible keyboard focus.",
+      "Do start with Basic controls and preserve values when switching modes.",
+      "Do keep every frame represented in a bounded overview and offer full detail explicitly.",
+      "Do retain the selected listening owl A1 and self-hosted font assets."
+    ],
+    "donts": [
+      "Don't restore the superseded dark lavender theme.",
+      "Don't import proprietary Charlie fonts or remote font dependencies.",
+      "Don't turn the working studio into an oversized marketing page.",
+      "Don't confuse a compact preview with complete exported evidence."
     ]
   }
 }

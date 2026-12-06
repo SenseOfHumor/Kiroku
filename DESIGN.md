@@ -1,30 +1,33 @@
 ---
 name: Kiroku
-colors: {primary: "#535fbd", hover: "#5965c7", brand: "#5e6ad2", focus: "#828fff", canvas: "#010102", surface: "#0f1011", input: "#141516", control: "#18191a", ink: "#f7f8f8", muted: "#a3a8b1", line: "#23252a", border: "#34343a", dash: "#3e3e44", white: "#ffffff", text: "#d0d6e0", selected: "#202124", toast: "#52545a"}
+description: A friendly local studio for recordings and useful records.
+colors: {primary: "#1868db", hover: "#1254b5", canvas: "#ffffff", soft: "#f0f1f2", blue-soft: "#e9f2fe", ink: "#292a2e", muted: "#60646c", line: "#e4e2e7", danger: "#a32b36", selection: "#c5dcfa", drop-border: "#a5c4ee", drop-hover: "#dceafd", inactive: "#bcc2cb"}
 typography:
-  size-12: {fontSize: 12px}
-  size-13: {fontSize: 13px}
-  size-14: {fontSize: 14px}
-  size-16: {fontSize: 16px}
-  size-17: {fontSize: 17px}
-  size-22: {fontSize: 22px}
-  size-23: {fontSize: 23px}
-  size-24: {fontSize: 24px}
-  size-26: {fontSize: 26px}
-rounded: {tiny: 4px, input: 6px, control: 8px, panel: 12px, circle: 50%}
+  body: {fontFamily: '"Plus Jakarta Sans", sans-serif', fontSize: 14px, lineHeight: 1.5}
+  headline: {fontSize: 32px, fontWeight: 700, lineHeight: 1.2, letterSpacing: -0.03em}
+  label: {fontSize: 12px, fontWeight: 600}
+rounded: {input: 12px, nav: 14px, inset: 18px, panel: 24px, pill: 9999px}
+spacing: {small: 8px, medium: 16px, large: 24px}
 components:
-  button-primary: {backgroundColor: "{colors.primary}", textColor: "{colors.white}"}
-  button-secondary: {backgroundColor: "{colors.control}", textColor: "{colors.ink}"}
-  text-input: {backgroundColor: "{colors.input}", textColor: "{colors.ink}"}
+  button-primary: {backgroundColor: "{colors.primary}", textColor: "{colors.canvas}", rounded: "{rounded.pill}", padding: 8px 16px}
+  button-primary-hover: {backgroundColor: "{colors.hover}"}
 ---
 # Kiroku design system
 
-## Colors
-Restrained lavender and dark neutrals.
-## Typography
-System sans; monospace editor. Functional text ≥12px.
-## Components
-Compact studio; full component guidance below.
+## Overview
+Friendly local studio. Full guidance: [.impeccable/design-full.md](.impeccable/design-full.md).
 
-<!-- impeccable:design-map -->
-Full: .impeccable/design-full.md
+## Colors
+White paper and cobalt.
+## Typography
+Self-hosted Plus Jakarta Sans.
+## Layout
+Compact Operate UI; responsive stacked panels.
+## Elevation & Depth
+Flat panels; overlays lift.
+## Shapes
+Soft panels and pills.
+## Components
+Basic/Advanced disclosure; bounded all-frame preview.
+## Do's and Don'ts
+Keep owl A1. Follow the full guide.

@@ -38,11 +38,11 @@ def gate(folder):
     return json.loads((folder / "gate.json").read_text())
 
 
-def test_security_gate_passes_complete_scans_with_review_only_license(tmp_path):
+def test_security_gate_blocks_unknown_licenses(tmp_path):
     data = sample_reports(tmp_path)
     data["oss-inventory.json"]["packages"][0]["license"] = "UNKNOWN"
     (tmp_path / "oss-inventory.json").write_text(json.dumps(data["oss-inventory.json"]))
-    assert gate(tmp_path)["failed"] is False
+    assert gate(tmp_path)["failed"] is True
     assert "unknown licenses" in (tmp_path / "summary.md").read_text()
 
 
@@ -94,3 +94,52 @@ def test_source_error_is_blocking_even_without_dependency_cves(tmp_path):
     (tmp_path / "sast.json").write_text(json.dumps(data["sast.json"]))
     result = gate(tmp_path)
     assert result["failed"] and result["sast_blocking"] == 1
+
+
+def test_comprehensive_report_contains_all_findings_and_embedded_evidence(tmp_path):
+    import base64
+    import re
+
+    data = sample_reports(tmp_path)
+    data["sast.json"]["results"] = [
+        {
+            "check_id": f"rule-{i}",
+            "path": "demo.py",
+            "start": {"line": i + 1},
+            "extra": {"severity": "WARNING", "message": f"Finding number {i}"},
+        }
+        for i in range(125)
+    ]
+    (tmp_path / "sast.json").write_text(json.dumps(data["sast.json"]))
+    result = gate(tmp_path)
+    assert result["failed"] and result["sast_blocking"] == 125
+    report = (tmp_path / "kiroku-code-scan.html").read_text()
+    assert "Finding number 124" in report
+    assert "Declared license" in report and "CycloneDX" in report
+    encoded = re.search(
+        r'download="sast.json" href="data:application/json;base64,([^"]+)"', report
+    )[1]
+    assert json.loads(base64.b64decode(encoded)) == data["sast.json"]
+
+
+def test_low_severity_vulnerability_is_also_blocking(tmp_path):
+    data = sample_reports(tmp_path)
+    data["sca.json"]["Results"][0]["Vulnerabilities"] = [
+        {
+            "VulnerabilityID": "CVE-LOW",
+            "PkgName": "demo",
+            "InstalledVersion": "1.0",
+            "Severity": "LOW",
+        }
+    ]
+    (tmp_path / "sca.json").write_text(json.dumps(data["sca.json"]))
+    assert gate(tmp_path)["sca_blocking"] == 1
+
+
+def test_malformed_scanner_document_still_produces_comprehensive_report(tmp_path):
+    sample_reports(tmp_path)
+    (tmp_path / "sast.json").write_text("[]")
+    result = gate(tmp_path)
+    assert result["failed"]
+    assert any("Expected a JSON object" in error for error in result["scanner_errors"])
+    assert (tmp_path / "kiroku-code-scan.html").is_file()

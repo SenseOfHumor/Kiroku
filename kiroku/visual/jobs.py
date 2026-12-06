@@ -218,25 +218,7 @@ class VisualJobs:
                         raise Cancelled()
                     if settings.include_audio:
                         (directory / "audio").mkdir(exist_ok=True)
-                        run(
-                            [
-                                "ffmpeg",
-                                "-nostdin",
-                                "-v",
-                                "error",
-                                "-threads",
-                                "2",
-                                "-y",
-                                "-i",
-                                str(wav),
-                                "-c:a",
-                                "aac",
-                                "-b:a",
-                                "96k",
-                                str(directory / "audio/source.m4a"),
-                            ],
-                            cancel,
-                        )
+                        shutil.copyfile(wav, directory / "audio/source.wav")
                     self.stage(
                         id,
                         "audio",
@@ -286,13 +268,13 @@ class VisualJobs:
                 )
             self.update(id, status="synchronizing")
             self.stage(id, "synchronization", "running")
-            audio_path = directory / "audio/source.m4a"
+            audio_path = directory / "audio/source.wav"
             if audio_path.exists():
                 assets.append(
                     {
                         "id": "audio-source",
-                        "path": "audio/source.m4a",
-                        "mime_type": "audio/mp4",
+                        "path": "audio/source.wav",
+                        "mime_type": "audio/wav",
                         "size_bytes": audio_path.stat().st_size,
                         "start_us": meta["audio_start_offset_us"],
                     }

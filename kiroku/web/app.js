@@ -4,7 +4,8 @@ let file = null,
   dirty = false,
   busy = false,
   status = null,
-  edit = false;
+  edit = false,
+  setupPrompted = false;
 let revision = 0,
   debounce,
   toastTimer,
@@ -108,8 +109,12 @@ async function refreshStatus() {
     $("download-status").textContent = downloading
       ? "Downloading from Hugging Face. Keep Kiroku running; this may take several minutes."
       : status.download.error || "";
-    if (!status.model_ready || !status.ffmpeg)
+    const needsSetup =
+      (!status.model_ready && $("visual-workspace").hidden) || !status.ffmpeg;
+    if (needsSetup && !setupPrompted) {
       $("settings-panel").hidden = false;
+      setupPrompted = true;
+    }
     if (!status.ffmpeg)
       $("job-status").textContent =
         "FFmpeg is missing. Install it using the README instructions, then restart.";
@@ -250,6 +255,7 @@ async function loadLibrary() {
       try {
         const item = await api(`/documents/${doc.id}`);
         showDocument(item.id, item.title, item.markdown, true);
+        window.dispatchEvent(new Event("kiroku:audio-document"));
         await loadLibrary();
       } catch (e) {
         toast(e.message);
@@ -366,21 +372,8 @@ function reset() {
   $("delete").hidden = true;
   $("save-status").textContent = "Markdown, made to travel.";
 }
-$("new").onclick = () => {
-  if (busy) {
-    toast("Your recording is still being transcribed.");
-    return;
-  }
-  if (!canLeave()) return;
-  reset();
-  file = null;
-  $("file").value = "";
-  $("file-title").textContent = "Drop a recording here";
-  $("file-description").textContent = "or click to choose a file";
-  $("job-status").textContent = "Choose a file to begin.";
-  updateButton();
-  loadLibrary().catch((e) => toast(e.message));
-};
+// Tool navigation preserves the document. A new recording begins explicitly
+// through file selection + Transcribe, where canLeave() protects unsaved work.
 $("transcribe").onclick = async () => {
   if (!file || busy || !canLeave()) return;
   busy = true;

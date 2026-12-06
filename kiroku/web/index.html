@@ -3,39 +3,45 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#010102" />
-    <title>Kiroku — A quiet place for every word</title>
+    <meta name="theme-color" content="#ffffff" />
+    <title>Kiroku — Keep the whole picture</title>
     <link rel="icon" href="/favicon-owl-a1.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-owl-a1.png" />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
     <script type="module" src="/visual.js"></script>
+    <script type="module" src="/workspace.js"></script>
   </head>
   <body>
     <a class="skip" href="#workspace">Skip to workspace</a>
     <aside class="sidebar">
       <a class="brand" href="/" aria-label="Kiroku home"
-        ><img src="/logo.webp" alt="" width="34" height="34" /><span
-          >Kiroku<small>A record of words</small></span
+        ><img src="/logo.webp" alt="" width="36" height="36" /><span
+          >Kiroku<small>Keep the whole picture.</small></span
         ></a
       >
-      <button class="nav active" id="new">
-        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>Audio
-        Transcription
-      </button>
-      <button class="nav" id="visual-tool">Visual Transcription</button>
+      <nav aria-label="Transcription tools">
+        <button class="nav active" id="new" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5v14m6-11v8M4 9v6m16-5v4" /></svg
+          >Audio transcription</button
+        ><button class="nav" id="visual-tool" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <path d="m10 9 5 3-5 3Z" /></svg
+          >Visual transcription
+        </button>
+      </nav>
       <div class="library-heading">
-        <h2>Your library</h2>
+        <h2>Audio library</h2>
         <span id="count">0</span>
       </div>
       <div id="library" class="library">
-        <p class="library-empty">Saved words will find<br />a home here.</p>
+        <p class="library-empty">Your saved transcripts live here.</p>
       </div>
       <div class="sidebar-bottom">
-        <p><span class="local-dot"></span>Private by design</p>
-        <small
-          >Audio stays on this computer.<br />No account. No cloud
-          transcription.</small
+        <p><span class="local-dot"></span>Only on your computer</p>
+        <small>Local models. Private recordings.</small
         ><button id="settings" class="text-button">
           Model & storage settings
         </button>
@@ -43,7 +49,7 @@
     </aside>
     <main id="workspace">
       <header class="topbar">
-        <span>Transcription studio</span
+        <span>Your local studio</span
         ><span class="model-status" id="model-status"
           >Checking local model…</span
         >
@@ -55,7 +61,7 @@
         aria-labelledby="settings-title"
       >
         <div class="section-heading">
-          <h2 id="settings-title">Your local workspace</h2>
+          <h2 id="settings-title">Model & storage</h2>
           <button id="close-settings" class="text-button">Close</button>
         </div>
         <p id="engine"></p>
@@ -65,11 +71,11 @@
           Download Whisper large-v3 · ~3 GB
         </button>
         <p id="download-status" role="status"></p>
-        <p class="muted">Autosaved Markdown lives in:</p>
+        <p class="muted">Saved Markdown location</p>
         <code id="storage-path"></code>
         <p class="muted">
-          Already have compatible model weights? Set KIROKU_MODEL_PATH before
-          starting Kiroku. See the README for details.
+          Use KIROKU_MODEL_PATH before launch to select compatible local
+          weights. See the README for setup.
         </p>
       </section>
       <section
@@ -78,45 +84,65 @@
         hidden
         aria-labelledby="visual-heading"
       >
-        <div class="section-heading">
+        <div class="intro">
           <div>
-            <h1 id="visual-heading">See the recording. Keep the context.</h1>
-            <p class="muted">
-              Original frames and spoken words, together on one timeline.
-            </p>
+            <h1 id="visual-heading">Keep the whole picture.</h1>
+            <p>Original frames. Spoken words. One useful record.</p>
           </div>
+          <span class="workspace-badge">Visual transcription</span>
         </div>
         <div class="visual-grid">
           <section
             class="source-panel visual-source"
-            aria-label="Visual transcription controls"
+            aria-labelledby="visual-source-heading"
           >
+            <h2 id="visual-source-heading" class="sr-only">
+              Start with a video
+            </h2>
             <label class="dropzone" id="visual-drop" for="visual-file"
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5" /></svg
               ><strong id="visual-filename">Choose a video</strong
-              ><span>Drop a recording or browse</span
-              ><small>MP4, MOV, MKV, WebM · up to 4K</small
+              ><span>or drop it here</span
+              ><small>MP4, MOV, MKV, WebM & more</small
               ><input
                 id="visual-file"
                 type="file"
                 accept="video/*,.mkv,.avi,.webm"
             /></label>
-            <p id="visual-metadata" class="muted" role="status">
-              Inspect a video to see its streams and duration.
+            <p id="visual-metadata" class="metadata" role="status">
+              Your video stays on this computer.
             </p>
+            <div
+              class="mode-switch"
+              role="group"
+              aria-label="Visual control mode"
+            >
+              <button
+                id="visual-basic-tab"
+                aria-pressed="true"
+                data-mode="basic"
+                data-controls="visual-advanced-controls"
+              >
+                Basic</button
+              ><button
+                id="visual-advanced-tab"
+                aria-pressed="false"
+                data-mode="advanced"
+                data-controls="visual-advanced-controls"
+              >
+                Advanced
+              </button>
+            </div>
             <div class="options">
-              <label
-                >Detection preset<select id="visual-preset">
+              <label for="visual-preset"
+                >Recording type<select id="visual-preset">
                   <option value="presentation">Presentation</option>
                   <option value="screen">Screen recording</option>
                   <option value="motion">High motion</option>
                 </select></label
               >
-              <label
-                >Audio track<select id="visual-track">
-                  <option value="0">Default track</option>
-                </select></label
-              >
-              <label
+              <label for="visual-language"
                 >Spoken language<select id="visual-language">
                   <option value="en">English</option>
                   <option value="auto">Detect automatically</option>
@@ -127,19 +153,30 @@
                   <option value="hi">Hindi</option>
                 </select></label
               >
-              <details class="advanced">
-                <summary>Detection & audio settings</summary>
-                <div class="visual-advanced">
+              <label class="switch-row"
+                ><span>Keep audio for playback</span
+                ><input id="visual-audio" type="checkbox" checked role="switch"
+              /></label>
+              <div
+                id="visual-advanced-controls"
+                class="advanced-controls"
+                hidden
+              >
+                <label for="visual-track"
+                  >Audio track<select id="visual-track">
+                    <option value="0">Default track</option>
+                  </select></label
+                >
+                <div class="input-pair">
                   <label
-                    >Samples per second<input
+                    >Samples / second<input
                       id="visual-fps"
                       type="number"
                       min="0.5"
                       max="5"
                       step="0.5"
-                      value="2"
-                  /></label>
-                  <label
+                      value="2" /></label
+                  ><label
                     >Difference threshold<input
                       id="visual-threshold"
                       type="number"
@@ -148,20 +185,19 @@
                       step="0.01"
                       value="0.18"
                   /></label>
-                  <small
-                    >Higher thresholds generally retain fewer frames.</small
-                  >
+                </div>
+                <small>Higher thresholds usually retain fewer frames.</small>
+                <div class="input-pair">
                   <label
-                    >Minimum interval (seconds)<input
+                    >Minimum interval (s)<input
                       id="visual-minimum"
                       type="number"
                       min="0.2"
                       max="10"
                       step="0.1"
-                      value="0.5"
-                  /></label>
-                  <label
-                    >Stability window (seconds)<input
+                      value="0.5" /></label
+                  ><label
+                    >Stability window (s)<input
                       id="visual-stability"
                       type="number"
                       min="0.2"
@@ -169,15 +205,16 @@
                       step="0.1"
                       value="0.5"
                   /></label>
+                </div>
+                <div class="input-pair">
                   <label
-                    >Periodic snapshot (seconds; 0 disables)<input
+                    >Periodic snapshot (s)<input
                       id="visual-periodic"
                       type="number"
                       min="0"
                       max="300"
-                      value="60"
-                  /></label>
-                  <label
+                      value="60" /></label
+                  ><label
                     >Image quality<input
                       id="visual-quality"
                       type="number"
@@ -185,37 +222,36 @@
                       max="100"
                       value="92"
                   /></label>
-                  <label
-                    >Names & vocabulary<textarea
-                      id="visual-hint"
-                      rows="2"
-                      maxlength="1000"
-                    ></textarea>
-                  </label>
-                  <label class="switch-row"
-                    >Process sequentially to reduce resource contention<input
-                      id="visual-sequential"
-                      type="checkbox"
-                  /></label>
-                  <label class="switch-row"
-                    >Retain original audio for playback & export<input
-                      id="visual-audio"
-                      type="checkbox"
-                  /></label>
                 </div>
-              </details>
+                <small>Set periodic snapshots to 0 to disable them.</small>
+                <label
+                  >Names & vocabulary<textarea
+                    id="visual-hint"
+                    rows="2"
+                    maxlength="1000"
+                    placeholder="Names, places, specialist terms…"
+                  ></textarea></label
+                ><label class="switch-row"
+                  ><span>Process sequentially</span
+                  ><input
+                    id="visual-sequential"
+                    type="checkbox"
+                    role="switch" /></label
+                ><small>Reduces competition for memory and CPU.</small>
+              </div>
             </div>
-            <button id="visual-start" class="primary" disabled>
-              Create visual transcript
-            </button>
-            <button id="visual-cancel" class="secondary" hidden>
-              Cancel processing
-            </button>
-            <div id="visual-progress" aria-live="polite"></div>
-            <p id="visual-status" class="job-status" role="status">
-              Choose a video to begin.
-            </p>
-            <details>
+            <div class="source-actions">
+              <button id="visual-start" class="primary" disabled>
+                Create visual transcript</button
+              ><button id="visual-cancel" class="secondary" hidden>
+                Cancel processing
+              </button>
+              <div id="visual-progress" aria-live="polite"></div>
+              <p id="visual-status" class="job-status" role="status">
+                Choose a video to begin.
+              </p>
+            </div>
+            <details class="saved-visual">
               <summary>Saved visual transcripts</summary>
               <div id="visual-library"></div>
             </details>
@@ -225,41 +261,58 @@
             aria-labelledby="visual-result-title"
           >
             <div class="section-heading">
-              <h2 id="visual-result-title">The visual record</h2>
+              <h2 id="visual-result-title">Your visual overview</h2>
               <span id="visual-frame-count" class="subtle"></span>
             </div>
             <label class="visual-search"
-              >Search spoken words<input
+              ><span class="sr-only">Search spoken words</span
+              ><input
                 id="visual-search"
                 type="search"
-                placeholder="Find a phrase in this recording…"
+                placeholder="Find a spoken word or phrase…"
             /></label>
-            <div id="visual-warning" class="muted" role="status"></div>
-            <div id="visual-results" tabindex="0">
+            <p id="visual-warning" class="warning" role="status" hidden></p>
+            <div id="visual-results">
               <div class="empty-transcript">
-                <div class="enso" aria-hidden="true"></div>
-                <h3>A place for the whole picture.</h3>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <path d="m10 9 5 3-5 3Z" />
+                </svg>
+                <h3>A little context goes a long way.</h3>
                 <p>
-                  Meaningful visual changes become chapters.<br />Spoken words
-                  stay tied to their original time.
+                  All your retained frames, together in one view.<br />Select a
+                  frame to inspect its spoken words.
                 </p>
               </div>
             </div>
+            <audio
+              id="visual-player"
+              controls
+              preload="metadata"
+              hidden
+              aria-label="Original recording audio"
+            ></audio>
             <footer class="document-footer visual-exports">
               <small id="visual-export-size" class="muted"
-                >HTML embeds images; ZIP bundles include their assets.</small
-              ><label class="switch-row"
-                >Include retained audio<input
-                  id="visual-export-audio"
-                  type="checkbox"
-              /></label>
-              <div>
-                <button class="secondary" id="visual-html" disabled>HTML</button
-                ><button class="secondary" id="visual-markdown" disabled>
-                  Markdown ZIP</button
-                ><button class="secondary" id="visual-json" disabled>
-                  JSON ZIP</button
-                ><button class="text-button" id="visual-delete" disabled>
+                >A compact preview. A complete export.</small
+              >
+              <div class="export-row">
+                <label class="switch-row export-audio"
+                  ><span>Include audio</span
+                  ><input
+                    id="visual-export-audio"
+                    type="checkbox"
+                    checked
+                    role="switch" /></label
+                ><label class="sr-only" for="visual-export-kind"
+                  >Export format</label
+                ><select id="visual-export-kind">
+                  <option value="html">HTML · offline</option>
+                  <option value="markdown">Markdown ZIP</option>
+                  <option value="json">JSON ZIP</option></select
+                ><button class="primary" id="visual-download" disabled>
+                  Download</button
+                ><button class="text-button danger" id="visual-delete" disabled>
                   Delete
                 </button>
               </div>
@@ -270,36 +323,50 @@
       <div class="workspace-content">
         <section class="intro">
           <div>
-            <h1>A quiet place for every word<span class="period">.</span></h1>
-            <p>Local transcription. Words worth keeping.</p>
+            <h1>Good words, worth keeping.</h1>
+            <p>Turn a recording into a clear, editable transcript.</p>
           </div>
-          <div class="wordmark" aria-label="Keep your words">
-            Keep<span>your words.</span>
-          </div>
+          <span class="workspace-badge">Audio transcription</span>
         </section>
         <div class="studio-grid">
           <section class="source-panel" aria-labelledby="source-title">
-            <div class="section-heading">
-              <h2 id="source-title">Bring your recording</h2>
-              <span class="subtle">Audio or video</span>
-            </div>
+            <h2 id="source-title" class="sr-only">Start with a recording</h2>
             <label class="dropzone" id="dropzone" for="file"
-              ><svg viewBox="0 0 48 48" aria-hidden="true">
-                <path
-                  d="M24 31V12m-7 7 7-7 7 7M10 30v7a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3v-7"
-                /></svg
-              ><strong id="file-title">Drop a recording here</strong
-              ><span id="file-description">or click to choose a file</span
-              ><small>MP3, WAV, M4A, MP4, MOV, MKV & more</small
+              ><svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5" /></svg
+              ><strong id="file-title">Choose a recording</strong
+              ><span id="file-description">or drop it here</span
+              ><small>Audio or video · decoded locally</small
               ><input
                 id="file"
                 type="file"
                 accept="audio/*,video/*,.mkv,.flac,.opus,.webm,.aiff,.wma,.avi,.ogg,.aac"
             /></label>
+            <div
+              class="mode-switch"
+              role="group"
+              aria-label="Audio control mode"
+            >
+              <button
+                id="audio-basic-tab"
+                aria-pressed="true"
+                data-mode="basic"
+                data-controls="audio-advanced-controls"
+              >
+                Basic</button
+              ><button
+                id="audio-advanced-tab"
+                aria-pressed="false"
+                data-mode="advanced"
+                data-controls="audio-advanced-controls"
+              >
+                Advanced
+              </button>
+            </div>
             <div class="options">
               <label for="language"
                 >Spoken language<select id="language">
-                  <option value="en">English · recommended for accents</option>
+                  <option value="en">English</option>
                   <option value="auto">Detect automatically</option>
                   <option value="ja">Japanese</option>
                   <option value="es">Spanish</option>
@@ -310,66 +377,68 @@
                   <option value="ar">Arabic</option>
                   <option value="pt">Portuguese</option>
                 </select></label
+              ><label class="switch-row"
+                ><span>Autosave transcript</span
+                ><input id="autosave" type="checkbox" role="switch"
+              /></label>
+              <div
+                id="audio-advanced-controls"
+                class="advanced-controls"
+                hidden
               >
-              <details class="advanced">
-                <summary>
-                  Names & vocabulary <span class="subtle">Optional</span>
-                </summary>
                 <label for="hint"
-                  ><span class="sr-only">Names & vocabulary</span
-                  ><textarea
+                  >Names & vocabulary<textarea
                     id="hint"
                     maxlength="1000"
                     rows="2"
-                    placeholder="Names, places, or specialist terms to listen for…"
-                  ></textarea>
-                </label>
-              </details>
-              <label class="switch-row"
-                ><span>Timestamps</span
-                ><input id="timestamps" type="checkbox" checked role="switch"
-              /></label>
-              <label class="switch-row"
-                ><span>Autosave</span
-                ><input id="autosave" type="checkbox" role="switch"
-              /></label>
-            </div>
-            <button id="transcribe" class="primary transcribe" disabled>
-              Transcribe recording
-              <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
-            </button>
-            <div id="progress-area" class="progress-area" hidden>
-              <div class="progress-caption">
-                <span id="progress-stage">Preparing</span
-                ><span id="progress-value"></span>
+                    placeholder="Names, places, specialist terms…"
+                  ></textarea></label
+                ><label class="switch-row"
+                  ><span>Timestamps</span
+                  ><input id="timestamps" type="checkbox" checked role="switch"
+                /></label>
               </div>
-              <progress
-                id="progress-bar"
-                max="100"
-                aria-label="Transcription progress"
-              ></progress>
-              <span id="progress-time" class="progress-time"></span>
             </div>
-            <p class="job-status" id="job-status" role="status">
-              Choose a file to begin.
-            </p>
+            <div class="source-actions">
+              <button id="transcribe" class="primary transcribe" disabled>
+                Transcribe recording
+              </button>
+              <div id="progress-area" class="progress-area" hidden>
+                <div class="progress-caption">
+                  <span id="progress-stage">Preparing</span
+                  ><span id="progress-value"></span>
+                </div>
+                <progress
+                  id="progress-bar"
+                  max="100"
+                  aria-label="Transcription progress"
+                ></progress
+                ><span id="progress-time" class="progress-time"></span>
+              </div>
+              <p class="job-status" id="job-status" role="status">
+                Choose a file to begin.
+              </p>
+            </div>
           </section>
           <section class="transcript-panel" aria-labelledby="transcript-title">
             <div class="section-heading">
-              <h2 id="transcript-title">Your words, preserved</h2>
+              <h2 id="transcript-title">Your transcript</h2>
               <div class="view-tabs" role="group" aria-label="Transcript view">
                 <button id="preview-tab" aria-pressed="true">Preview</button
                 ><button id="edit-tab" aria-pressed="false">Markdown</button>
               </div>
             </div>
             <div id="empty-transcript" class="empty-transcript">
-              <div class="enso" aria-hidden="true"></div>
-              <h3>Space for what was said.</h3>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 3h9l4 4v14H6Z" />
+                <path d="M14 3v5h5M9 12h7m-7 4h5" />
+              </svg>
+              <h3>From spoken to saved.</h3>
               <p>
-                Your transcript will appear here,<br />thoughtfully formatted
-                and ready to keep.
+                Your words will appear here as Whisper listens.<br />Review,
+                edit, and take them with you.
               </p>
-              <small>LOCAL WHISPER LARGE-V3</small>
+              <small>Whisper large-v3 · on your computer</small>
             </div>
             <div id="document-area" hidden>
               <label class="sr-only" for="document-title"
@@ -390,28 +459,30 @@
               ></textarea>
             </div>
             <footer class="document-footer">
-              <span id="save-status">Markdown, made to travel.</span>
+              <span id="save-status">Ready when you are.</span>
               <div>
                 <button id="copy" class="secondary" disabled>
                   Copy transcript</button
-                ><button id="delete" class="text-button" hidden>Delete</button
+                ><button id="delete" class="text-button danger" hidden>
+                  Delete</button
                 ><button id="save" class="secondary" disabled>
                   Save locally</button
-                ><button id="export" class="secondary" disabled>
+                ><button id="export" class="primary" disabled>
                   Download .md
                 </button>
               </div>
             </footer>
           </section>
         </div>
-        <footer class="page-footer">
-          <span
-            >Kiroku <span class="footer-rule"></span> Listen closely. Keep what
-            matters.</span
-          ><span>Made for a little more clarity.</span>
-        </footer>
       </div>
     </main>
+    <dialog id="frame-detail" aria-labelledby="frame-detail-title">
+      <div class="section-heading">
+        <h2 id="frame-detail-title">Frame detail</h2>
+        <button id="close-frame-detail" class="secondary">Close</button>
+      </div>
+      <div id="frame-detail-content"></div>
+    </dialog>
     <div class="toast" id="toast" role="alert" hidden></div>
   </body>
 </html>

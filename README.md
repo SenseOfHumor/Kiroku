@@ -1,200 +1,175 @@
 <div align="center">
 
-<img src="kiroku/web/logo.webp" alt="Kiroku listening owl logo" width="64" height="64" />
+<img src="kiroku/web/logo.webp" alt="Kiroku listening owl" width="64" height="64" />
 
-<img src="docs/banner.svg" alt="Kiroku — Kiroku — A quiet place for every word" width="920" />
+# Kiroku
 
-**Local transcription. Thoughtful Markdown. A little more clarity.**
+**Keep the whole picture.**
 
-Audio → words you can keep. Video → frames and words, together.
+Local audio and visual transcription. Original evidence, portable records.
 
-[Get started](#get-started) · [Model setup](#your-model-your-computer) · [Architecture](#built-to-grow) · [License](#license)
+[Try the demo](#demo) · [Quick start](#quick-start) · [Privacy](#privacy) · [Engineering quality](#engineering-quality)
 
 </div>
 
----
+## Introduction
 
-Kiroku is a standalone transcription studio for recordings, conversations, lectures, and interviews. Bring an audio or video file, let Whisper listen on your computer, then review, edit, and download a clean Markdown document.
+Kiroku turns recordings into useful records **on your computer**. Transcribe audio into editable Markdown, or turn a video into a timeline of original frames and aligned speech. Search, review, listen, and export a self-contained HTML file. No account, API key, or cloud inference required.
 
-The interface pairs Japanese restraint with a near-black workbench: quiet surfaces, generous space, and a single lavender accent. No account, subscription, API key, or cloud transcription service is required.
+## Demo
 
-<img src="docs/studio.png" alt="Kiroku desktop studio: a local recording input beside the Markdown transcript workspace" width="1200" />
+### A whole recording, at a glance
 
-### What you can do
+<img src="docs/visual-overview.png" alt="Kiroku’s white and cobalt visual studio: Basic and Advanced controls beside a compact contact sheet, selected transcript and audio player" width="1200" />
 
-- **Bring your media.** MP3, WAV, M4A, FLAC, OGG, AAC, AIFF, MP4, MOV, MKV, WebM, AVI, and other formats supported by your FFmpeg installation. The Audio tool needs a readable audio track; the Visual tool also accepts silent video; encrypted/DRM media is unsupported.
-- **Prioritize accuracy.** Full Whisper large-v3, explicit English selection, and vocabulary hints for names and specialist terms.
-- **Watch words arrive.** A live preview grows as audio windows finish, with a percentage bar and processed/total audio duration. Text arrives in batches, not token by token; preparation is shown separately.
-- **Keep readable records.** Title, language metadata, paragraph grouping, and optional timestamp headings. Formatting preserves recognized speech; it does not invent summaries, action items, or speaker identities.
-- **Make it yours.** Edit Markdown, preview safely, copy the transcript as Markdown, save to the local library, or download a `.md` file.
-- **Keep your resources.** After five minutes without website interaction or pending transcription, Kiroku exits the isolated model process. Model RAM and GPU allocations are released; the next recording reloads the weights automatically.
-- **Choose what persists.** Autosave is off by default. Enable it to save completed transcripts and subsequent edits locally.
-- **Stay on your machine.** Uploaded originals are processed locally and removed after the job. Visual frame/audio assets persist with saved visual results until deleted. First-time dependency and model downloads require internet; transcription does not.
+**[Download the sample HTML](https://github.com/SenseOfHumor/Kiroku/raw/refs/heads/main/docs/demo/kiroku-sample.html)** · [View the sample file](docs/demo/kiroku-sample.html)
 
-## Get started
+Save the HTML and open it in your browser. It includes two original frames, a real local Whisper transcript, search, timestamp navigation, and embedded playable audio. Everything works offline. The source is a clearly labeled synthetic lecture; it contains no private recording. The file is approximately **463 KiB**.
 
-### 1. Install prerequisites
+### Audio, without the clutter
 
-Use **Python 3.12–3.14**, [uv](https://docs.astral.sh/uv/getting-started/installation/), and [FFmpeg](https://ffmpeg.org/download.html). On macOS with Homebrew:
+<img src="docs/audio-studio.png" alt="Kiroku audio studio with a local recording input, Basic and Advanced modes, editable transcript and copy/save/download actions" width="1200" />
+
+The visual workspace is a bounded **overview**, not a long document. Every retained frame fits in the contact sheet. Select one to read a short excerpt; open its full frame and transcript only when you need them. Complete exports retain the full-resolution frames and all recognized speech.
+
+## Why Kiroku?
+
+A conventional transcript captures words and loses much of what made a video useful: a slide changing, a chart appearing, a demonstration moving to another screen. A timestamp alone does not show what the speaker was pointing at.
+
+Kiroku keeps those pieces together. Meaningful visual changes define intervals; original ASR words are assigned by their timestamps. The result preserves evidence rather than inventing a summary. Silent intervals retain their frames, and speech outside visual coverage remains accessible.
+
+## Capabilities
+
+| | Audio transcription | Visual transcription |
+| --- | --- | --- |
+| Input | Audio or video with a readable audio track | Video, including silent video |
+| Processing | Local Whisper large-v3 | Deterministic visual detection alongside the same ASR runtime |
+| Review | Live preview, Markdown editing, copy | All-frame overview, search, frame detail, original audio |
+| Controls | Basic: language and autosave; Advanced: vocabulary and timestamps | Basic: recording type, language and audio retention; Advanced: track selection and detection tuning |
+| Output | Markdown download or local save | Offline HTML, Markdown ZIP, JSON ZIP |
+| Persistence | Optional autosave; manual save available | Frames, manifest and retained audio saved locally until deleted |
+
+Common formats include MP3, WAV, M4A, FLAC, AIFF, MP4, MOV, MKV and WebM, subject to the installed FFmpeg decoder. Video files are probed for actual streams. Encrypted/DRM media is unsupported. The app does not generate summaries, recognize speakers, or perform OCR.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Video[Local video] --> Probe[Probe and shared timeline]
+    Probe --> Visual[CPU visual analysis]
+    Probe --> ASR[Existing local Whisper runtime]
+    Visual --> Join[Temporal alignment]
+    ASR --> Join
+    Join --> Manifest[Validated versioned manifest]
+    Manifest --> Overview[Compact overview and inspector]
+    Manifest --> Export[HTML / Markdown / JSON]
+```
+
+Visual decoding and ASR overlap within one job; a sequential mode is available for resource contention. A single shared inference owner prevents duplicate large-model allocations. The existing queue accepts at most four active/waiting jobs, with one job running at a time.
+
+Visual detection compares adjacent and retained-reference frames using SSIM, persistent regional differences and color change. Native presentation timestamps preserve variable-frame-rate timing. Word midpoints choose exactly one half-open visual interval; when word timing is unavailable, whole ASR segments use maximum temporal overlap. Original adapter output and unmatched speech remain in the canonical document.
+
+FastAPI and the dependency-free browser UI are adapters around separate media, detection, ASR, alignment, storage and export modules. A native macOS host can reuse those boundaries; native packaging is not implemented yet. See [architecture](docs/architecture.md), [visual pipeline details](docs/visual-transcription.md), and the [JSON Schema](docs/visual-transcript.schema.json).
+
+## Benchmarks
+
+Actual local validation on an **Apple silicon Mac with 24 GB unified memory**, using **MLX Whisper large-v3** with the model already resident:
+
+| Measurement | Narrated synthetic lecture |
+| --- | ---: |
+| Source duration / resolution | 10 s / 1280 × 720 |
+| Configured sampling | 2 fps |
+| Analyzed samples / retained frames | 20 / 2 |
+| Reduction relative to analyzed samples | 90% |
+| Known / detected visual boundary | 5.000 s / 5.000 s |
+| Visual processing | 0.607 s |
+| Audio processing and WAV retention | 1.479 s |
+| Total wall time | 1.503 s |
+| Self-contained sample HTML | 474,329 bytes |
+
+These are fixture measurements, not an accuracy benchmark or a universal throughput claim. Cold model loading adds time. No concurrency speedup over sequential processing is claimed. Peak RAM/GPU usage and actual total decoded-frame count were not instrumented. Earlier fixtures and reproduction notes are documented in [validation](docs/validation.md) and [visual transcription](docs/visual-transcription.md).
+
+## Quick start
+
+Requirements: **Python 3.12–3.14**, [uv](https://docs.astral.sh/uv/getting-started/installation/), and [FFmpeg with FFprobe](https://ffmpeg.org/download.html). On macOS:
 
 ```sh
 brew install uv ffmpeg
-```
-
-Apple silicon Macs use MLX GPU acceleration. Intel macOS, Linux, and Windows use faster-whisper with CPU int8 inference. The non-Apple adapter is included but has not been exercised on those platforms in this build. For Windows, run the commands in PowerShell with uv and FFmpeg on PATH.
-
-### 2. Clone and install
-
-```sh
 git clone https://github.com/SenseOfHumor/Kiroku.git
 cd Kiroku
 uv sync --locked --no-dev
-```
-
-The project includes a lockfile. Model weights are downloaded separately and never committed to Git. Allow roughly **3 GB for the model**, additional disk space for dependencies and temporary decoded audio, and sufficient RAM. This build was tested on an Apple silicon Mac with 24 GB unified memory.
-
-### 3. Open your studio
-
-```sh
 uv run --no-dev python -m kiroku
 ```
 
-On macOS you can also double-click `launch.command`.
+Open **[localhost:8765](http://127.0.0.1:8765)**. Keep the terminal running. You can also double-click `launch.command` on macOS. Repository access is required to clone this private project.
 
-Open **[localhost:8765](http://127.0.0.1:8765)** in your browser. Keep the terminal running; press `Ctrl+C` to stop.
+1. Open **Model & storage settings** and download Whisper large-v3 if prompted. Allow roughly 3 GB for its weights, plus dependencies and working disk space.
+2. Choose **Audio transcription** or **Visual transcription**, then select a recording.
+3. Start in **Basic** mode. Open **Advanced** only to fine-tune recognition or visual detection.
+4. Review the result, then copy, save, or download it. Visual exports include audio by default when it was retained; you can explicitly turn inclusion off.
 
-Kiroku checks for compatible local model weights. If absent, the **Model & storage settings** panel prompts you to download Whisper large-v3. Click the download button once and leave the app running. The interface updates when the model is ready.
+Apple silicon uses MLX GPU inference. Other platforms use the included faster-whisper CPU int8 adapter. Their real-hardware inference has not yet been validated. Silent visual jobs do not require a Whisper model.
 
-Prefer to prepare the model from the terminal?
+Compatible local weights can be selected with `KIROKU_MODEL_PATH`; the Apple adapter requires MLX files, while the other adapter requires CTranslate2 files. Download from the terminal with `uv run --no-dev python -m scripts.download_model`. See [setup and troubleshooting](docs/architecture.md) for configuration boundaries and [visual troubleshooting](docs/visual-transcription.md#failure-and-recovery).
 
-```sh
-uv run --no-dev python -m scripts.download_model
-```
+## Privacy
 
-### 4. Record → review → keep
+Inference and media analysis run locally. Kiroku does not send recordings, transcripts, or model outputs to a transcription service. Initial dependency and explicit model downloads require internet; normal use does not. Fonts are bundled and never fetched by the browser.
 
-1. Choose or drop an audio/video file.
-2. Leave **English** selected for English speech with accents; use automatic detection for multilingual material.
-3. Optionally add a short list of names, places, or domain vocabulary.
-4. Choose timestamps and autosave, then select **Transcribe recording**.
-5. Watch **Preview** fill as transcription progresses. Review the result or edit in **Markdown** once it finishes.
-6. Select **Copy transcript**, **Download .md**, or **Save locally**.
-
-Large-v3 is an accuracy-oriented choice, not a guarantee. Heavy accents, overlapping voices, background noise, music, and unusual names can still produce errors. Review important details. A vocabulary hint biases recognition; it is not a glossary correction engine. No speaker diarization or generated summary is included.
-
-## Visual Transcription
-
-Choose **Visual Transcription** in the sidebar to turn a video into a chronological visual record: original representative frames, timestamp ranges and aligned speech. Existing Audio Transcription remains available separately.
-
-Select a video, inspect its streams, choose a preset and audio track, then create the transcript. Separate worker progress, cancellation, search and optional original audio playback keep the workflow clear. Video-only files work without Whisper; ASR failures yield explicitly labeled partial results.
-
-Download a self-contained **HTML** file or portable **Markdown/JSON ZIP** bundles. Visual results persist locally until deleted; optional audio retention is explicit. No vision-language model, OCR or cloud service is required. The detector is optimized for slides and screen recordings, and may miss brief or subtle changes.
-
-Read the [usage, architecture, schema, limits and validation notes](docs/visual-transcription.md). The default presets are tunable starting points, and all speech timestamps are estimates.
-
-## Your model, your computer
-
-| Platform | Engine | Default model |
-| --- | --- | --- |
-| Apple silicon macOS | MLX / Apple GPU | `mlx-community/whisper-large-v3-mlx` |
-| Other supported desktops | faster-whisper / CPU int8 | `Systran/faster-whisper-large-v3` |
-
-The MLX model is pinned to revision `49e6aa286ad60c14352c404340ded53710378a11`. The faster-whisper adapter currently follows the model repository's main revision. Models use Hugging Face's normal shared cache; existing matching downloads are reused.
-
-Already have a model? Point Kiroku to its **directory**, before launch:
-
-```sh
-KIROKU_MODEL_PATH=/absolute/path/to/whisper-large-v3 uv run --no-dev python -m kiroku
-```
-
-On PowerShell, set `$env:KIROKU_MODEL_PATH = 'C:\path\to\model'` before launching. Apple silicon requires MLX `config.json` + `weights.npz`; other platforms require compatible CTranslate2 files including `config.json`, `model.bin`, and `tokenizer.json`. An OpenAI `.pt`, GGUF, or arbitrary safetensors file cannot be used directly. An incomplete override reports setup as missing; remove the variable to use the default download.
-
-## Compact workspace
-
-The desktop studio fits a standard laptop viewport, with actions kept visible and long transcripts scrolling inside their own pane. Names and vocabulary are available in an expandable section. Smaller screens use a stacked layout. The listening owl logo was selected by the user from [six generated candidates](docs/logo-candidates/README.md).
-
-## Saving & privacy
-
-| Item | Location / lifetime |
+| Data | Storage and lifetime |
 | --- | --- |
-| Application data | `~/.local/share/kiroku` by default |
-| Saved Markdown | `transcripts/<document-id>.md` inside the data directory |
-| Saved library | `library.sqlite3` inside the data directory |
-| Uploaded and decoded media | Temporary `uploads/` files; removed after processing; interrupted files cleaned at next launch |
-| Unsaved results | Process memory, cleared on restart; at most 100 recent jobs retained |
-| Model weights | Hugging Face's cache, separate from this repository |
+| Source upload / working WAV | Temporary; removed after processing or cancellation |
+| Saved audio transcripts | Local SQLite library and Markdown files; optional autosave starts off |
+| Visual results | Local manifest, original selected frames, compact overview and optional original-audio WAV; retained until deleted |
+| Model weights | Normal Hugging Face cache, separate from the repository |
+| Default application data | `~/.local/share/kiroku` |
 
-Autosave writes when transcription completes and after a short pause while editing. The autosave preference is remembered in this browser. During transcription, the toggle is locked so that the selected persistence behavior stays explicit. Turning autosave off stops future automatic saves; it does not delete an existing saved copy. Use **Delete** to remove that copy and its Markdown file. Manual download is independent of the library and follows your browser's download settings.
+After five minutes without website activity or queued/running transcription, the isolated model process exits and releases its RAM/GPU allocations. The lightweight server and browser remain open; weights remain on disk.
 
-The inference process is loaded only for transcription. Actual pointer, keyboard, scroll and focus activity refreshes its idle deadline; background status polling does not. No queued or active job is unloaded. Five idle minutes after the latest interaction or completed job, the process exits and the operating system reclaims its model allocations. Downloaded weights stay on disk; the lightweight web server and browser remain running. This does not mean zero total app or operating-system resource use.
+Set `KIROKU_DATA_DIR`, `KIROKU_MODEL_PATH`, or `KIROKU_MAX_UPLOAD_MB` before launching to override defaults. No `.env` file is loaded automatically. Saved files are not encrypted by the app. The server binds to loopback and blocks cross-origin requests; it is a trusted single-user desktop application, not an authenticated hosted service.
 
-The local server binds to `127.0.0.1` and rejects cross-origin browser requests. It has no multi-user authentication and is intended for a trusted local desktop. Do not expose it to the internet or bind it to a public interface. It does not encrypt saved files; normal operating-system disk protection applies.
+## Engineering quality
 
-Optional environment variables:
+- **45 automated tests** cover timing, ownership, detection, persistence, cancellation, partial failures, portable exports, model lifecycle and security reporting. Normal tests do not download or load a model.
+- **Real-model browser checks** exercise both tools, clipboard/editing, compact layouts, all-frame preview, offline export playback and seeking.
+- **GitHub Actions** runs Ruff and pytest, then Semgrep SAST, Trivy dependency scans, OSS/license inventory and CycloneDX generation.
+- **One comprehensive CodeScan report** contains every finding, the complete inventory/SBOM, scanner health and embedded raw evidence. All finding severities and unknown licenses fail the gate. Scanner or coverage failures cannot pass silently. See [Actions](https://github.com/SenseOfHumor/Kiroku/actions) and [security policy](SECURITY.md).
+- **Bounded CI costs:** no schedules or model downloads; standard Linux runners, short job timeouts, cancelled superseded runs and seven-day report retention.
 
-```sh
-KIROKU_DATA_DIR=/path/to/private/folder
-KIROKU_MODEL_PATH=/path/to/compatible/model
-KIROKU_MAX_UPLOAD_MB=2048
-```
-
-Set variables in your shell before launch. Kiroku does not automatically load a `.env` file. Default upload limit is 2 GB; longer files also require temporary disk space for mono 16 kHz WAV audio.
-
-## Built to grow
-
-```text
-kiroku/
-├── app.py              Local HTTP adapter, validation, model setup
-├── jobs.py             Bounded inference queue and media lifecycle
-├── runtime.py          Isolated model process and five-minute idle release
-├── config.py           Platform and local configuration
-├── engines/whisper.py  Transcriber protocol and inference adapters
-├── markdown.py         Deterministic transcript formatting
-├── storage.py          SQLite library + atomic Markdown writes
-└── web/                Dependency-free browser application
-scripts/                Model download command
-tests/                  API, formatting, persistence and worker tests
-docs/                   Architecture, design reference and visual assets
-```
-
-The web UI is an adapter over the local API. Inference, formatting, and storage do not depend on a frontend framework. A future macOS app can host these services as a local sidecar, or replace the HTTP adapter with native IPC while retaining the core contracts. No native packaging is claimed in this version.
-
-The current desktop runtime deliberately uses one inference worker and a queue of four active/waiting jobs to avoid loading multiple large models or exhausting GPU memory. HTTP handling remains responsive while inference runs. This is a scalable code boundary, not a distributed service: hosted multi-user deployment would require authentication, an external job queue, shared storage, and separate inference workers. See [architecture notes](docs/architecture.md).
-
-## Development
+Run the checks locally:
 
 ```sh
 uv sync --locked
+uv run ruff check kiroku scripts security tests
+uv run ruff format --check kiroku scripts security tests
 uv run pytest -q
-uv run python -m kiroku
 ```
 
-No Node toolchain or frontend build is needed. Web assets are served directly; refresh after editing. API docs are available at `/docs` while the server runs. Run only one Kiroku process against a data directory. Stopping Kiroku waits for queued inference to finish; force-quitting can interrupt jobs. Saved documents survive, while unsaved jobs do not.
+No Node toolchain is needed to run Kiroku. Optional browser checks use Playwright; see [validation](docs/validation.md). The interface follows the supplied [Loom design analysis](docs/design-loom-reference.md), with accessible text contrast and a self-hosted OFL font. This is an independent project, not affiliated with Loom.
 
-**Troubleshooting:** missing model → open model settings; failed download → check internet/free space and retry; no audio → verify the media contains a supported audio track; unexpected transcription → select the correct language and review the vocabulary hint; busy queue → let an existing job finish. CPU transcription on non-Apple systems may be substantially slower.
+**License:** [Proprietary evaluation license](LICENSE), not open source. Kiroku uses open-source dependencies under their own licenses; see [third-party notices](THIRD_PARTY_NOTICES.md). The proprietary license does not claim ownership of your transcripts or third-party components.
 
-### Security scans
+## Limitations
 
-GitHub Actions includes Semgrep SAST, Trivy dependency vulnerability scans, an OSS/license inventory, and a CycloneDX SBOM. Every run provides downloadable HTML, Markdown, JSON, SARIF and CSV reports, retained for seven days. See [SECURITY.md](SECURITY.md) for policy, coverage, report access and runner-cost controls.
+- **Sampling is lossy.** Brief changes between samples, subtle text updates, cursor activity and continuous animation can cause misses or false positives. Presets are starting points, not universal calibration.
+- **ASR needs review.** Accents, overlapping voices, unusual names, music and noise can produce errors. No representative heavy-accent benchmark is claimed. Timestamps are estimates; coarse fallback is explicitly labeled.
+- **Overview is a preview.** Many frames make individual tiles small. Open a frame for detail or use the full export; no frame is silently removed to make the overview fit.
+- **Exports can grow.** Embedded WAV audio prioritizes playback compatibility over size. Base64 adds roughly one third. Evidence/export budgets fail explicitly rather than silently dropping requested assets. Older retained AAC results are converted locally for playback/export; jobs that never retained audio must be rerun to include it.
+- **Desktop resource limits apply.** Visual jobs are limited to 4K, four hours, 2,000 retained frames and configured disk budgets. Results persist until deleted. Interrupted work does not resume after a server restart.
+- **Platform support is uneven.** Apple silicon inference is verified; non-Apple real-hardware inference and native macOS packaging remain unverified/unimplemented. Current UI and export browser coverage is listed in the validation notes.
 
-### Design tooling
+## Roadmap
 
-The shared Impeccable configuration, Codex hooks, design tokens and component examples are committed. The full visual specification is in [.impeccable/design-full.md](.impeccable/design-full.md); DESIGN.md keeps a small index and machine-readable tokens.
+- [ ] Package the shared local core in a native macOS application.
+- [ ] Build a consented accent and real-presentation evaluation corpus.
+- [ ] Measure memory, cold starts and concurrency across supported hardware.
+- [ ] Improve navigation for very large visual records.
+- [ ] Explore optional OCR and richer local indexing without making cloud inference a prerequisite.
 
-To enable the same edit checks after cloning:
+These are directions, not shipped features or delivery commitments.
 
-```sh
-npx impeccable install --providers=codex --scope=project --yes
-```
+## Origin
 
-The installed skill files and per-developer consent/cache files stay local. Reload the coding-agent session after installation so it loads the hooks. The app itself needs none of this tooling to run. Browser validation in `scripts/layout_check.py` checks primary-button contrast in both default and hover states; the one documented HTML detector exception is a verified false pairing of the global text and brand colors.
+Kiroku was inspired by a limitation encountered while using ChatGPT. It grew into a standalone way to carry recording evidence into a portable document: original frames, spoken words, timing and playable audio together, rather than a transcript separated from its context.
 
-## License
-
-**Proprietary · all rights reserved.** This is source-available for evaluation under the narrow permission in [LICENSE](LICENSE); it is not open source. Redistribution, commercial use, hosted services, derivative distribution, sublicensing, and model training on this code are prohibited without the copyright holder's written permission. The copyright holder retains full rights to their own project.
-
-Third-party libraries and model weights retain their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Kiroku's license applies to original Kiroku code and assets, not those dependencies or your transcripts.
-
----
-
-<div align="center"><sub>Kiroku · Listen closely. Keep what matters.</sub></div>
+The name means “record” in Japanese. The goal is simple: keep enough of the original recording to make the words useful later.

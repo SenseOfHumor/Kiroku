@@ -5,7 +5,9 @@ let file,
   busy = false,
   inspecting = false,
   timer,
-  uploadController;
+  uploadController,
+  selectedIndex = 0,
+  exportJob;
 const terminal = ["ready", "partial", "failed", "cancelled"];
 const presets = {
   presentation: [2, 0.18, 0.5, 60],
@@ -48,6 +50,10 @@ function showVisual(show) {
   $("new").setAttribute("aria-pressed", String(!show));
   if (show) library();
 }
+window.addEventListener("kiroku:audio-document", () => {
+  location.hash = "audio";
+  showVisual(false);
+});
 $("visual-tool").onclick = () => {
   location.hash = "visual";
   showVisual(true);
@@ -134,6 +140,8 @@ $("visual-start").onclick = async () => {
   controls();
   manifest = null;
   exportControls(false);
+  $("visual-player").pause();
+  $("visual-player").hidden = true;
   $("visual-results").replaceChildren();
   $("visual-warning").textContent = "";
   $("visual-progress").replaceChildren();
@@ -178,7 +186,7 @@ $("visual-cancel").onclick = async () => {
   }
 };
 function exportControls(enabled) {
-  for (const kind of ["html", "markdown", "json", "delete"])
+  for (const kind of ["download", "delete"])
     $("visual-" + kind).disabled = !enabled;
 }
 async function poll() {
@@ -189,7 +197,7 @@ async function poll() {
     controls();
     message(
       {
-        ready: "Visual transcript ready. Saved on this computer.",
+        ready: "Ready · saved on this computer.",
         partial: "Partial result — review the worker warnings below.",
         cancelled: "Cancelled. Temporary media and frames have been removed.",
         cancelling: "Cancelling… Waiting for workers to release resources.",
@@ -198,7 +206,7 @@ async function poll() {
         `${job.status[0].toUpperCase() + job.status.slice(1)}…`,
     );
     $("visual-progress").replaceChildren();
-    for (const [name, stage] of Object.entries(job.stages || {})) {
+    for (const [name, stage] of Object.entries(busy ? job.stages || {} : {})) {
       const row = document.createElement("div");
       row.className = "visual-stage";
       const label = document.createElement("span");
@@ -221,7 +229,8 @@ async function poll() {
       exportControls(true);
       library();
     } else if (job.audio_preview) {
-      $("visual-results").textContent = job.audio_preview;
+      $("visual-results").textContent =
+        "Live transcript: " + job.audio_preview.slice(-1200);
     }
     if (busy) timer = setTimeout(poll, 800);
   } catch (error) {
@@ -236,95 +245,289 @@ async function poll() {
     timer = setTimeout(poll, 3000);
   }
 }
+function openDetail(segment) {
+  const content = $("frame-detail-content");
+  content.replaceChildren();
+  $("frame-detail-title").textContent = segment
+    ? `${time(segment.start_us)} – ${time(segment.end_us)}`
+    : "Speech outside visual coverage";
+  if (segment) {
+    const image = document.createElement("img");
+    image.src = `/api/visual/jobs/${id}/assets/${segment.image_asset_id}`;
+    image.alt = `Original frame at ${time(segment.representative_frame_us)}`;
+    const note = document.createElement("small");
+    note.textContent = `${segment.reason} · original representative frame at ${time(segment.representative_frame_us)}`;
+    const text = document.createElement("p");
+    text.textContent = segment.text || "No speech in this interval.";
+    content.append(image, note, text);
+  } else {
+    for (const speech of manifest.unmatched_speech) {
+      const text = document.createElement("p");
+      text.textContent = `${time(speech.start_us)} · ${speech.text}`;
+      content.append(text);
+    }
+  }
+  $("frame-detail").showModal();
+}
+async function playSegment(segment) {
+  const player = $("visual-player");
+  const asset = manifest.assets.find((a) => a.mime_type.startsWith("audio/"));
+  if (!asset) return;
+  try {
+    if (player.readyState < 1)
+      await new Promise((resolve, reject) => {
+        player.addEventListener("loadedmetadata", resolve, { once: true });
+        player.addEventListener(
+          "error",
+          () =>
+            reject(
+              Error(
+                "Audio could not load. Download the HTML or process the file again.",
+              ),
+            ),
+          { once: true },
+        );
+        player.load();
+      });
+    player.currentTime = Math.max(
+      0,
+      (segment.start_us - (asset.start_us || 0)) / 1e6,
+    );
+    await player.play();
+  } catch (error) {
+    message(error.message);
+  }
+}
+function fitOverview() {
+  const root = $("visual-results");
+  const board = root.querySelector(".frame-board");
+  if (!board) return;
+  const style = getComputedStyle(root);
+  const children = [...root.children];
+  const other = children
+    .filter((child) => child !== board)
+    .reduce((sum, child) => sum + child.getBoundingClientRect().height, 0);
+  const gaps = parseFloat(style.rowGap) * (children.length - 1);
+  const available =
+    root.clientHeight -
+    parseFloat(style.paddingTop) -
+    parseFloat(style.paddingBottom) -
+    other -
+    gaps;
+  board.style.width =
+    Math.max(
+      1,
+      Math.min(
+        root.clientWidth -
+          parseFloat(style.paddingLeft) -
+          parseFloat(style.paddingRight),
+        440,
+        (available * 16) / 9,
+      ),
+    ) + "px";
+}
+new ResizeObserver(fitOverview).observe($("visual-results"));
+document.fonts.ready.then(fitOverview);
+function selectSegment(index) {
+  selectedIndex = index;
+  const segment = manifest.visual_segments[index];
+  if (!segment) return;
+  for (const [i, button] of [
+    ...document.querySelectorAll(".frame-tile"),
+  ].entries()) {
+    button.setAttribute("aria-pressed", String(i === index));
+    button.tabIndex = i === index ? 0 : -1;
+  }
+  $("selected-time").textContent =
+    `${time(segment.start_us)} – ${time(segment.end_us)}`;
+  $("selected-announcement").textContent =
+    `Frame ${index + 1}, ${time(segment.start_us)} to ${time(segment.end_us)}. ${(segment.text || "No speech in this interval.").slice(0, 200)}`;
+  $("selected-text").textContent =
+    segment.text || "No speech in this interval.";
+  $("selected-open").onclick = () => openDetail(segment);
+  $("selected-play").onclick = () => playSegment(segment);
+  requestAnimationFrame(fitOverview);
+}
 function render() {
   if (!manifest) return;
   const query = $("visual-search").value.toLocaleLowerCase();
   const root = $("visual-results");
   root.replaceChildren();
   $("visual-result-title").textContent = manifest.source.filename;
+  const segments = manifest.visual_segments;
   $("visual-frame-count").textContent =
-    `${manifest.visual_segments.length} retained frame${manifest.visual_segments.length === 1 ? "" : "s"}`;
+    `${segments.length} frame${segments.length === 1 ? "" : "s"}`;
   $("visual-warning").textContent = manifest.processing.warnings.join(" ");
-  const audioAvailable = manifest.assets.some((a) =>
-    a.mime_type.startsWith("audio/"),
-  );
-  $("visual-export-audio").disabled = !audioAvailable;
-  if (!audioAvailable) $("visual-export-audio").checked = false;
+  $("visual-warning").hidden = !manifest.processing.warnings.length;
+  const audio = manifest.assets.find((a) => a.mime_type.startsWith("audio/"));
+  $("visual-export-audio").disabled = !audio;
+  if (exportJob !== id) {
+    $("visual-export-audio").checked = Boolean(audio);
+    exportJob = id;
+  }
+  if (!audio) $("visual-export-audio").checked = false;
+  const player = $("visual-player");
+  if (audio && player.dataset.job !== id) {
+    player.pause();
+    player.src = `/api/visual/jobs/${id}/assets/${audio.id}`;
+    player.dataset.job = id;
+  }
+  player.hidden = !audio;
   exportEstimate();
-  for (const segment of manifest.visual_segments) {
-    if (query && !segment.text.toLocaleLowerCase().includes(query)) continue;
-    const section = document.createElement("section");
-    section.className = "visual-segment";
-    const heading = document.createElement("h3");
-    heading.textContent = `${time(segment.start_us)} – ${time(segment.end_us)}`;
-    const reason = document.createElement("small");
-    reason.textContent = `${segment.reason} · frame at ${time(segment.representative_frame_us)}`;
-    const img = document.createElement("img");
-    img.loading = "lazy";
-    img.alt = `Original frame at ${time(segment.representative_frame_us)}`;
-    img.src = `/api/visual/jobs/${id}/assets/${segment.image_asset_id}`;
-    const p = document.createElement("p");
-    p.textContent = segment.text || "No speech in this interval.";
-    section.append(heading, reason, img, p);
-    const audio = manifest.assets.find((a) => a.mime_type.startsWith("audio/"));
-    if (audio) {
-      const button = document.createElement("button");
-      button.className = "secondary";
-      button.textContent = "Play original audio from here";
-      button.onclick = () => {
-        let player = $("visual-player");
-        if (!player) {
-          player = document.createElement("audio");
-          player.id = "visual-player";
-          player.controls = true;
-          player.src = `/api/visual/jobs/${id}/assets/${audio.id}`;
-          root.prepend(player);
-        }
-        player.currentTime = Math.max(
-          0,
-          (segment.start_us - (audio.start_us || 0)) / 1e6,
-        );
-        player
-          .play()
-          .catch(() =>
-            message("Use the audio player controls to start playback."),
-          );
+  const matches = segments
+    .map((segment, index) =>
+      segment.text.toLocaleLowerCase().includes(query) ? index : -1,
+    )
+    .filter((index) => index >= 0);
+  const caption = document.createElement("div");
+  caption.className = "overview-caption";
+  const hint = document.createElement("span");
+  hint.textContent = "All frames in view · select to inspect";
+  const count = document.createElement("span");
+  count.id = "visual-match-count";
+  count.setAttribute("role", "status");
+  count.textContent = query
+    ? `${matches.length} match${matches.length === 1 ? "" : "es"}`
+    : "Overview preview";
+  caption.append(hint, count);
+  root.append(caption);
+  if (segments.length) {
+    const board = document.createElement("div");
+    board.className = "frame-board";
+    const image = document.createElement("img");
+    image.alt = "Contact sheet containing every retained original frame";
+    image.src = `/api/visual/jobs/${id}/overview`;
+    board.append(image);
+    const tiles = document.createElement("div");
+    tiles.className = "frame-tiles" + (segments.length > 24 ? " dense" : "");
+    tiles.setAttribute("role", "group");
+    tiles.setAttribute("aria-label", "Visual timeline overview");
+    const columns = Math.ceil(Math.sqrt(segments.length));
+    tiles.style.gridTemplateColumns = `repeat(${columns}, minmax(0,1fr))`;
+    tiles.style.gridTemplateRows = `repeat(${Math.ceil(segments.length / columns)}, minmax(0,1fr))`;
+    segments.forEach((segment, index) => {
+      const tile = document.createElement("button");
+      tile.className = "frame-tile";
+      tile.classList.toggle("nonmatch", query && !matches.includes(index));
+      tile.setAttribute(
+        "aria-label",
+        `Frame ${index + 1}, ${time(segment.start_us)} to ${time(segment.end_us)}`,
+      );
+      tile.title = `${time(segment.start_us)} · ${segment.text || "No speech"}`;
+      tile.onclick = () => selectSegment(index);
+      tile.onkeydown = (event) => {
+        const delta = {
+          ArrowRight: 1,
+          ArrowLeft: -1,
+          ArrowDown: columns,
+          ArrowUp: -columns,
+        }[event.key];
+        if (!delta) return;
+        event.preventDefault();
+        const next = Math.max(0, Math.min(segments.length - 1, index + delta));
+        selectSegment(next);
+        tiles.children[next].focus();
       };
-      section.append(button);
-    }
-    root.append(section);
+      const label = document.createElement("span");
+      label.textContent = time(segment.start_us);
+      tile.append(label);
+      tiles.append(tile);
+    });
+    board.append(tiles);
+    root.append(board);
+    const selected = document.createElement("section");
+    selected.className = "selected-segment";
+    selected.setAttribute("aria-label", "Selected frame transcript");
+    const heading = document.createElement("h3");
+    heading.id = "selected-time";
+    const text = document.createElement("p");
+    text.id = "selected-text";
+    const announcement = document.createElement("p");
+    announcement.id = "selected-announcement";
+    announcement.className = "sr-only";
+    announcement.setAttribute("role", "status");
+    announcement.setAttribute("aria-live", "polite");
+    announcement.setAttribute("aria-atomic", "true");
+    const actions = document.createElement("div");
+    actions.className = "selected-actions";
+    const open = document.createElement("button");
+    open.id = "selected-open";
+    open.className = "text-button";
+    open.textContent = "Open full frame & transcript";
+    const play = document.createElement("button");
+    play.id = "selected-play";
+    play.className = "text-button";
+    play.textContent = "Play from here";
+    play.hidden = !audio;
+    actions.append(open, play);
+    selected.append(heading, text, actions, announcement);
+    root.append(selected);
+    selectSegment(
+      query && matches.length
+        ? matches[0]
+        : Math.min(selectedIndex, segments.length - 1),
+    );
+    if (query && !matches.length)
+      $("selected-text").textContent = "No matching spoken words.";
+  } else {
+    const text = document.createElement("p");
+    text.textContent = "No visual frames are available in this partial result.";
+    root.append(text);
   }
-  const unmatched = manifest.unmatched_speech.filter(
-    (w) => !query || w.text.toLocaleLowerCase().includes(query),
-  );
-  if (unmatched.length) {
-    const section = document.createElement("section");
-    section.className = "visual-segment";
-    const h = document.createElement("h3");
-    h.textContent = "Speech outside visual coverage";
-    section.append(h);
-    for (const w of unmatched) {
-      const p = document.createElement("p");
-      p.textContent = `${time(w.start_us)} · ${w.text}`;
-      section.append(p);
-    }
-    root.append(section);
+  if (manifest.unmatched_speech.length) {
+    const button = document.createElement("button");
+    button.className = "text-button";
+    button.textContent = `Speech outside visual coverage (${manifest.unmatched_speech.length})`;
+    button.onclick = () => openDetail(null);
+    root.append(button);
   }
-  if (!root.children.length) root.textContent = "No matching spoken words.";
+  fitOverview();
 }
 $("visual-search").oninput = render;
-for (const kind of ["html", "markdown", "json"])
-  $("visual-" + kind).onclick = () => {
-    if (!manifest) return;
+$("visual-download").onclick = async () => {
+  if (!manifest) return;
+  const kind = $("visual-export-kind").value;
+  const button = $("visual-download");
+  button.disabled = true;
+  button.textContent = "Preparing…";
+  try {
+    const prepared = await api(
+      `/jobs/${id}/export/${kind}?audio=${$("visual-export-audio").checked}`,
+      { method: "POST" },
+    );
     const link = document.createElement("a");
-    link.href = `/api/visual/jobs/${id}/export/${kind}?audio=${$("visual-export-audio").checked}`;
+    link.href = prepared.url;
     link.download = "";
     link.click();
-  };
+  } catch (error) {
+    message(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Download";
+  }
+};
 $("visual-delete").onclick = async () => {
+  if (
+    !confirm(
+      "Delete this visual transcript, its retained frames and audio, and all its exports?",
+    )
+  )
+    return;
   try {
     await api("/jobs/" + id, { method: "DELETE" });
     manifest = null;
+    const player = $("visual-player");
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+    player.hidden = true;
+    $("visual-frame-count").textContent = "";
+    $("visual-result-title").textContent = "Your visual overview";
+    $("visual-warning").hidden = true;
+    $("visual-export-size").textContent =
+      "A compact preview. A complete export.";
+    message("Visual transcript deleted.");
+    location.hash = "visual";
     $("visual-results").textContent = "Visual transcript deleted.";
     exportControls(false);
     try {
@@ -371,8 +574,24 @@ function exportEstimate() {
       (a) =>
         $("visual-export-audio").checked || !a.mime_type.startsWith("audio/"),
     )
-    .reduce((sum, a) => sum + a.size_bytes, 0);
+    .reduce(
+      (sum, a) =>
+        sum +
+        (a.mime_type.startsWith("audio/") && a.mime_type !== "audio/wav"
+          ? Math.max(
+              a.size_bytes,
+              (Math.max(
+                0,
+                (manifest.source.duration_us || 0) - (a.start_us || 0),
+              ) /
+                1e6) *
+                32000 +
+                44,
+            )
+          : a.size_bytes),
+      0,
+    );
   $("visual-export-size").textContent =
-    `Assets: ${(bytes / 1048576).toFixed(1)} MB · HTML: approximately ${((bytes * 4) / 3 / 1048576).toFixed(1)} MB. Embedded audio increases download size.${manifest.assets.some((a) => a.mime_type.startsWith("audio/")) ? "" : " Audio was not retained."}`;
+    `Assets: ${(bytes / 1048576).toFixed(1)} MB · HTML: approximately ${((bytes * 4) / 3 / 1048576).toFixed(1)} MB. Audio is embedded when included.${manifest.assets.some((a) => a.mime_type.startsWith("audio/")) ? "" : " Audio was not retained."}`;
 }
 $("visual-export-audio").onchange = exportEstimate;

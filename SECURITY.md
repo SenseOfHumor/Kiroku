@@ -2,7 +2,7 @@
 
 The `Check` workflow runs two bounded Ubuntu jobs: tests and `codescan`. No paid scanner account, API key, hosted AI scan, macOS/GPU runner, model download, or application dependency installation is needed by the scan job.
 
-| Coverage | Scanner / source | Reports |
+| Coverage | Scanner / source | Evidence embedded in one report |
 | --- | --- | --- |
 | SAST for Python, JavaScript and Actions | Semgrep Community Edition; public `p/security-audit` and `p/github-actions` rule packs | JSON, SARIF |
 | SCA / known OSS vulnerabilities | Trivy, reading all registry packages in `uv.lock`, including development and platform-specific dependencies | JSON, SARIF |
@@ -14,11 +14,11 @@ The tool versions and action commit SHAs are pinned; the downloaded Trivy binary
 
 ## Read reports
 
-Open **Actions → Check → the run**. The `CodeScan · SAST, SCA & OSS` job has a summary, and the run's **Artifacts** section provides `codescan-<run-id>-<attempt>` as a ZIP. Open `report.html` or `summary.md` for the overview. JSON and SARIF retain the full findings; summary tables show at most 100 entries. Artifact retention is seven days, so download reports you need to keep longer.
+Open **Actions → Check → the run**. The `CodeScan · SAST, SCA & OSS` job shows one summary, and **Artifacts** provides `kiroku-codescan-<run-id>-<attempt>`. Its ZIP contains a single `kiroku-code-scan.html`. Open that file for all findings, complete package/license inventory, SBOM, scanner/coverage health and embedded raw-evidence downloads. The HTML is not truncated; the Actions summary shows at most 100 findings per scanner. Retention is seven days.
 
 Artifacts are uploaded before the final gate, including when scanners report problems. A hard job timeout, cancellation, GitHub outage or runner failure can still prevent report upload.
 
-The policy fails for Semgrep `ERROR` findings, HIGH/CRITICAL dependency vulnerabilities, scanner failures, missing reports, metadata fetch failures, or incomplete lockfile coverage. Lower-severity findings remain visible for review. Unknown licenses require review but do not automatically fail: metadata is not a legal compatibility determination. This does not scan downloaded model weights, separately installed FFmpeg, containers, OS packages or every possible security flaw. Rules target shipped source and maintenance scripts; illustrative test fixtures and locally installed tool skills are excluded.
+The policy fails for every Semgrep finding and dependency vulnerability regardless of severity, unknown licenses, scanner failures, missing reports, metadata fetch failures, or incomplete lockfile coverage. License metadata remains an inventory, not a legal compatibility determination. This does not scan downloaded model weights, separately installed FFmpeg, containers, OS packages or every possible security flaw. Rules target shipped source and maintenance scripts; illustrative test fixtures and locally installed tool skills are excluded.
 
 The metadata client uses HTTPX with certificate verification explicitly enabled and redirects explicitly disabled. Requests are constructed against a fixed PyPI HTTPS origin. Its pinned script dependency is installed in an isolated environment by uv; application dependencies are not installed by this scan step.
 
@@ -55,3 +55,7 @@ uv run --no-project --python 3.12 python security/report.py --gate
 ```
 
 Do not add model weights, recordings, private transcripts, credentials or billing reports to Git. Generated reports are ignored locally.
+
+## One comprehensive Actions report
+
+Each CodeScan job publishes one artifact containing only `kiroku-code-scan.html`. Open it offline for all SAST findings, dependency CVEs, every OSS package and declared license, CycloneDX components, scanner/coverage errors and embedded downloads of the raw JSON, SARIF, CSV, SBOM and gate evidence. The Actions job summary is an overview of this same report; scanner steps do not publish separate reports. All finding severities and unknown licenses now fail the gate. No findings are suppressed to obtain a green result. Runner timeouts, concurrency cancellation, path filters and seven-day retention remain in place.

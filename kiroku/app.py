@@ -18,9 +18,12 @@ from kiroku.engines.whisper import download_model, model_location
 from kiroku.jobs import Jobs
 from kiroku.runtime import InferenceRuntime
 from kiroku.storage import Store
+from kiroku.visual.audio import portable_audio
 from kiroku.visual.export import export as visual_export
+from kiroku.visual.export import export_name
 from kiroku.visual.jobs import VisualJobs
 from kiroku.visual.media import Settings, probe
+from kiroku.visual.overview import create_overview
 
 store = Store(DATA)
 runtime = InferenceRuntime()
@@ -305,21 +308,39 @@ def cancel_visual(id: uuid.UUID):
     return {"status": "cancellation requested"}
 
 
+@app.get("/api/visual/jobs/{id}/overview")
+def visual_overview(id: uuid.UUID):
+    item = visual_jobs.get(str(id))
+    if not item or not item.get("manifest"):
+        raise HTTPException(404, "Visual result not found.")
+    try:
+        with visual_jobs.export_lock:
+            path = create_overview(visual_jobs.root / str(id), item["manifest"])
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return FileResponse(path, media_type="image/webp")
+
+
 @app.get("/api/visual/jobs/{id}/assets/{asset_id}")
 def visual_asset(id: uuid.UUID, asset_id: str):
     item = visual_jobs.get(str(id))
     if item and item.get("manifest"):
         for asset in item["manifest"]["assets"]:
             if asset["id"] == asset_id:
+                directory = visual_jobs.root / str(id)
+                if asset["mime_type"].startswith("audio/"):
+                    try:
+                        with visual_jobs.export_lock:
+                            asset = portable_audio(directory, asset)
+                    except ValueError as exc:
+                        raise HTTPException(422, str(exc)) from exc
                 return FileResponse(
-                    visual_jobs.root / str(id) / asset["path"],
-                    media_type=asset["mime_type"],
+                    directory / asset["path"], media_type=asset["mime_type"]
                 )
     raise HTTPException(404, "Asset not found.")
 
 
-@app.get("/api/visual/jobs/{id}/export/{kind}")
-def export_visual(id: uuid.UUID, kind: str, audio: bool = False):
+def prepare_visual_export(id, kind, audio):
     if kind not in ("html", "markdown", "json"):
         raise HTTPException(422, "Choose HTML, Markdown or JSON.")
     item = visual_jobs.get(str(id))
@@ -333,6 +354,28 @@ def export_visual(id: uuid.UUID, kind: str, audio: bool = False):
             )
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+    return path
+
+
+@app.get("/api/visual/jobs/{id}/export/{kind}")
+def export_visual(id: uuid.UUID, kind: str, audio: bool = False):
+    path = prepare_visual_export(id, kind, audio)
+    return FileResponse(path, filename=f"kiroku-{kind}{path.suffix}")
+
+
+@app.post("/api/visual/jobs/{id}/export/{kind}")
+def prepare_download(id: uuid.UUID, kind: str, audio: bool = False):
+    prepare_visual_export(id, kind, audio)
+    return {"url": f"/api/visual/jobs/{id}/download/{kind}?audio={str(audio).lower()}"}
+
+
+@app.get("/api/visual/jobs/{id}/download/{kind}")
+def download_visual(id: uuid.UUID, kind: str, audio: bool = False):
+    if kind not in ("html", "markdown", "json"):
+        raise HTTPException(422, "Choose HTML, Markdown or JSON.")
+    path = visual_jobs.root / str(id) / "exports" / export_name(kind, audio)
+    if not path.is_file():
+        raise HTTPException(404, "Prepare the export before downloading it.")
     return FileResponse(path, filename=f"kiroku-{kind}{path.suffix}")
 
 
