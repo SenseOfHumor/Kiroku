@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#010102" />
+    <title>Kiroku — A quiet place for every word</title>
+    <link rel="icon" href="/favicon-owl-a1.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-owl-a1.png" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#workspace">Skip to workspace</a>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Kiroku home"
+        ><img src="/logo.webp" alt="" width="34" height="34" /><span
+          >Kiroku<small>A record of words</small></span
+        ></a
+      >
+      <button class="nav active" id="new">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>New
+        transcription
+      </button>
+      <div class="library-heading">
+        <h2>Your library</h2>
+        <span id="count">0</span>
+      </div>
+      <div id="library" class="library">
+        <p class="library-empty">Saved words will find<br />a home here.</p>
+      </div>
+      <div class="sidebar-bottom">
+        <p><span class="local-dot"></span>Private by design</p>
+        <small
+          >Audio stays on this computer.<br />No account. No cloud
+          transcription.</small
+        ><button id="settings" class="text-button">
+          Model & storage settings
+        </button>
+      </div>
+    </aside>
+    <main id="workspace">
+      <header class="topbar">
+        <span>Transcription studio</span
+        ><span class="model-status" id="model-status"
+          >Checking local model…</span
+        >
+      </header>
+      <section
+        id="settings-panel"
+        class="settings-panel"
+        hidden
+        aria-labelledby="settings-title"
+      >
+        <div class="section-heading">
+          <h2 id="settings-title">Your local workspace</h2>
+          <button id="close-settings" class="text-button">Close</button>
+        </div>
+        <p id="engine"></p>
+        <p id="model-memory" class="muted"></p>
+        <p id="model-detail"></p>
+        <button id="download-model" class="primary">
+          Download Whisper large-v3 · ~3 GB
+        </button>
+        <p id="download-status" role="status"></p>
+        <p class="muted">Autosaved Markdown lives in:</p>
+        <code id="storage-path"></code>
+        <p class="muted">
+          Already have compatible model weights? Set KIROKU_MODEL_PATH before
+          starting Kiroku. See the README for details.
+        </p>
+      </section>
+      <div class="workspace-content">
+        <section class="intro">
+          <div>
+            <h1>A quiet place for every word<span class="period">.</span></h1>
+            <p>Local transcription. Words worth keeping.</p>
+          </div>
+          <div class="wordmark" aria-label="Keep your words">
+            Keep<span>your words.</span>
+          </div>
+        </section>
+        <div class="studio-grid">
+          <section class="source-panel" aria-labelledby="source-title">
+            <div class="section-heading">
+              <h2 id="source-title">Bring your recording</h2>
+              <span class="subtle">Audio or video</span>
+            </div>
+            <label class="dropzone" id="dropzone" for="file"
+              ><svg viewBox="0 0 48 48" aria-hidden="true">
+                <path
+                  d="M24 31V12m-7 7 7-7 7 7M10 30v7a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3v-7"
+                /></svg
+              ><strong id="file-title">Drop a recording here</strong
+              ><span id="file-description">or click to choose a file</span
+              ><small>MP3, WAV, M4A, MP4, MOV, MKV & more</small
+              ><input
+                id="file"
+                type="file"
+                accept="audio/*,video/*,.mkv,.flac,.opus,.webm,.aiff,.wma,.avi,.ogg,.aac"
+            /></label>
+            <div class="options">
+              <label for="language"
+                >Spoken language<select id="language">
+                  <option value="en">English · recommended for accents</option>
+                  <option value="auto">Detect automatically</option>
+                  <option value="ja">Japanese</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                  <option value="hi">Hindi</option>
+                  <option value="zh">Chinese</option>
+                  <option value="ar">Arabic</option>
+                  <option value="pt">Portuguese</option>
+                </select></label
+              >
+              <details class="advanced">
+                <summary>
+                  Names & vocabulary <span class="subtle">Optional</span>
+                </summary>
+                <label for="hint"
+                  ><span class="sr-only">Names & vocabulary</span
+                  ><textarea
+                    id="hint"
+                    maxlength="1000"
+                    rows="2"
+                    placeholder="Names, places, or specialist terms to listen for…"
+                  ></textarea>
+                </label>
+              </details>
+              <label class="switch-row"
+                ><span>Timestamps</span
+                ><input id="timestamps" type="checkbox" checked role="switch"
+              /></label>
+              <label class="switch-row"
+                ><span>Autosave</span
+                ><input id="autosave" type="checkbox" role="switch"
+              /></label>
+            </div>
+            <button id="transcribe" class="primary transcribe" disabled>
+              Transcribe recording
+              <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </button>
+            <div id="progress-area" class="progress-area" hidden>
+              <div class="progress-caption">
+                <span id="progress-stage">Preparing</span
+                ><span id="progress-value"></span>
+              </div>
+              <progress
+                id="progress-bar"
+                max="100"
+                aria-label="Transcription progress"
+              ></progress>
+              <span id="progress-time" class="progress-time"></span>
+            </div>
+            <p class="job-status" id="job-status" role="status">
+              Choose a file to begin.
+            </p>
+          </section>
+          <section class="transcript-panel" aria-labelledby="transcript-title">
+            <div class="section-heading">
+              <h2 id="transcript-title">Your words, preserved</h2>
+              <div class="view-tabs" role="group" aria-label="Transcript view">
+                <button id="preview-tab" aria-pressed="true">Preview</button
+                ><button id="edit-tab" aria-pressed="false">Markdown</button>
+              </div>
+            </div>
+            <div id="empty-transcript" class="empty-transcript">
+              <div class="enso" aria-hidden="true"></div>
+              <h3>Space for what was said.</h3>
+              <p>
+                Your transcript will appear here,<br />thoughtfully formatted
+                and ready to keep.
+              </p>
+              <small>LOCAL WHISPER LARGE-V3</small>
+            </div>
+            <div id="document-area" hidden>
+              <label class="sr-only" for="document-title"
+                >Transcript title</label
+              ><input
+                id="document-title"
+                class="document-title"
+                maxlength="200"
+                value="Untitled"
+              />
+              <article id="preview" class="markdown"></article>
+              <label class="sr-only" for="editor">Markdown transcript</label
+              ><textarea
+                id="editor"
+                class="editor"
+                spellcheck="true"
+                hidden
+              ></textarea>
+            </div>
+            <footer class="document-footer">
+              <span id="save-status">Markdown, made to travel.</span>
+              <div>
+                <button id="copy" class="secondary" disabled>
+                  Copy transcript</button
+                ><button id="delete" class="text-button" hidden>Delete</button
+                ><button id="save" class="secondary" disabled>
+                  Save locally</button
+                ><button id="export" class="secondary" disabled>
+                  Download .md
+                </button>
+              </div>
+            </footer>
+          </section>
+        </div>
+        <footer class="page-footer">
+          <span
+            >Kiroku <span class="footer-rule"></span> Listen closely. Keep what
+            matters.</span
+          ><span>Made for a little more clarity.</span>
+        </footer>
+      </div>
+    </main>
+    <div class="toast" id="toast" role="alert" hidden></div>
+  </body>
+</html>

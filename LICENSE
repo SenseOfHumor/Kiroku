@@ -1,0 +1,50 @@
+KIROKU PROPRIETARY EVALUATION LICENSE
+Version 1.0
+
+Copyright (c) 2026 the Kiroku copyright holder. All rights reserved.
+
+1. OWNERSHIP
+All rights, title, and interest in the original Kiroku source code,
+documentation, and assets (the "Software") remain with the copyright holder.
+No ownership is transferred. This Software is not open source.
+
+2. LIMITED EVALUATION PERMISSION
+Subject to these terms, the copyright holder grants you a personal,
+non-exclusive, non-transferable, non-sublicensable permission to download,
+clone, install, inspect, and execute one local copy of the Software solely
+for private, non-commercial evaluation. No other use is permitted without
+prior written permission from the copyright holder. You may keep one private
+backup copy, with this license and all notices intact.
+
+3. RESTRICTIONS
+Except as expressly permitted in Section 2 or by mandatory applicable law,
+you may not: copy, publish, distribute, sell, rent, lease, lend, sublicense,
+or otherwise provide the Software to any third party; modify or create
+derivative works; use it for commercial, business, production, or revenue-
+generating purposes; operate or offer it as a hosted, managed, subscription,
+service-bureau, or SaaS service; incorporate it into another product; remove
+or alter ownership or license notices; or use the Software as training or
+fine-tuning material for machine-learning models. Permission to view or
+clone source code does not grant any additional rights.
+
+4. TERMINATION
+Permission terminates automatically upon breach. On termination, stop using
+the Software and delete all copies in your possession or control.
+
+5. NO WARRANTY; LIMITATION OF LIABILITY
+THE SOFTWARE IS PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE, ACCURACY, AND NON-INFRINGEMENT. TO THE MAXIMUM EXTENT
+PERMITTED BY LAW, THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY CLAIM, LOSS,
+OR DAMAGES ARISING FROM OR RELATED TO THE SOFTWARE OR ITS USE.
+
+6. THIRD-PARTY MATERIALS AND USER DATA
+Third-party software and model weights remain subject to their respective
+licenses, which this license does not restrict or replace. This license
+does not claim rights in your input recordings or generated transcripts.
+
+7. RESERVED RIGHTS
+All permissions not expressly granted are reserved. Additional rights
+require a separate written agreement with the copyright holder. Nothing in
+this license limits the copyright holder's use of their own Software or
+rights that applicable law does not permit to be excluded.

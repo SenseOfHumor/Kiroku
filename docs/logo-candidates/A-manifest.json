@@ -1,0 +1,36 @@
+{
+  "provider": "built-in image_gen",
+  "model": "runtime-managed built-in image model; exact model identifier not exposed by tool schema",
+  "constraint_delivery": "main-prompt constraints",
+  "direction": "Listening owl",
+  "rationale": "Careful listening and quiet attention in private local audio/video transcription",
+  "palette": {
+    "subject": [
+      "#d0d6e0",
+      "#18191a"
+    ],
+    "background": "#5e6ad2"
+  },
+  "candidates": [
+    {
+      "label": "A1",
+      "corner": "lower-left",
+      "path": "docs/logo-candidates/A1.png",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "prompt": "Create one complete full-bleed 1:1 square image, approximately 1536 × 1536.\nBackground: fill the entire square with solid restrained lavender #5e6ad2, visible in every open area and corners not occupied by the character.\nSubject: one extremely simplified, cute, endearing listening baby owl, a metaphor for careful listening and quiet attention. Reduce it to a soft rounded continuous compact body silhouette and one defining pair of broad blunt rounded ear bumps, both visible. Use a large rounded face, wide simple eyes, calm friendly expression, no separate wings or feathers.\nComplexity: only 4–7 large basic shapes and at most two broad internal color regions. Two simple eyes, no mouth needed. Remove every nonessential line, outline, anatomical detail, texture, and decoration. Readable at 32 × 32.\nColor behavior: exactly two character base colors: pale cool silver #d0d6e0 for the continuous body, charcoal #18191a for one broad face region; reuse pale silver for two simple eyes. Exactly one background color #5e6ad2, so exactly three semantic colors total.\nComposition: keep the owl upright, emerging from the lower-left, filling about 85–95% of the square. Cropping at bottom or left is welcome. Preserve both rounded ear bumps. Never center or bottom-center.\nStyle: simplification, cuteness, lovable baby-like appeal. Large soft forms, compact proportions, thick rounded contours, ultra-clean graphic treatment. Add an extremely, extremely subtle, almost imperceptible sense of depth through a barely-there neo-skeuomorphic treatment.\nFinish: show only the character on the full-canvas background, normal square outer corners.\nConstraints: no text or watermark; no borders, frames, cards or presentation masks; one character only, no extra subjects or scenery; no fragile lines, sharp tips, unnecessary outlines, tiny details, decorative marks, photorealistic material, dramatic bevel, glossy hotspot, deep occlusion, extrusion, strong three-dimensional rendering or external cast shadow. Background solid and uniform, no texture, vignette or lighting variation."
+    },
+    {
+      "label": "A2",
+      "corner": "lower-right",
+      "path": "docs/logo-candidates/A2.png",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "prompt": "Create one complete full-bleed 1:1 square image, approximately 1536 × 1536.\nBackground: fill the entire square with solid restrained lavender #5e6ad2, visible in every open area and corners not occupied by the character.\nSubject: one extremely simplified, cute, endearing listening baby owl, a metaphor for careful listening and quiet attention. Reduce it to a soft rounded continuous compact body silhouette and one defining pair of broad blunt rounded ear bumps, both visible. Use a broad soft heart-like face, small widely spaced simple eyes, gently curious expression, no separate wings or feathers.\nComplexity: only 4–7 large basic shapes and at most two broad internal color regions. Two simple eyes, no mouth needed. Remove every nonessential line, outline, anatomical detail, texture, and decoration. Readable at 32 × 32.\nColor behavior: exactly two character base colors: pale cool silver #d0d6e0 for the continuous body, charcoal #18191a for one broad face region; reuse pale silver for two simple eyes. Exactly one background color #5e6ad2, so exactly three semantic colors total.\nComposition: keep the owl upright, emerging from the lower-right, filling about 85–95% of the square. Cropping at bottom or right is welcome. Preserve both rounded ear bumps. Never center or bottom-center.\nStyle: simplification, cuteness, lovable baby-like appeal. Large soft forms, compact proportions, thick rounded contours, ultra-clean graphic treatment. Add an extremely, extremely subtle, almost imperceptible sense of depth through a barely-there neo-skeuomorphic treatment.\nFinish: show only the character on the full-canvas background, normal square outer corners.\nConstraints: no text or watermark; no borders, frames, cards or presentation masks; one character only, no extra subjects or scenery; no fragile lines, sharp tips, unnecessary outlines, tiny details, decorative marks, photorealistic material, dramatic bevel, glossy hotspot, deep occlusion, extrusion, strong three-dimensional rendering or external cast shadow. Background solid and uniform, no texture, vignette or lighting variation."
+    }
+  ]
+}

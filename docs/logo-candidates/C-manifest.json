@@ -1,0 +1,35 @@
+{
+  "provider": "built-in image_gen__imagegen",
+  "model": "exact model identifier not exposed by built-in tool schema",
+  "constraint_delivery_mode": "main-prompt constraints",
+  "direction": "Calm turtle — keeping records safe — broad smooth shell",
+  "rationale": "A calm turtle represents private safekeeping of spoken words and durable local records.",
+  "color_mapping": {
+    "body": "#d0d6e0",
+    "shell_and_facial_marks": "#18191a",
+    "background": "#5e6ad2"
+  },
+  "candidates": [
+    {
+      "label": "C1",
+      "corner": "lower-left",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "path": "docs/logo-candidates/C1.png",
+      "prompt": "Create one complete full-bleed 1:1 square image, approximately 1536 × 1536.\nBackground: fill the entire square with solid restrained lavender #5e6ad2. Keep this lavender visible in every open area and in the corners not occupied by the character; the assigned emergence corner must be occupied by the character.\nSubject: one extremely simplified, cute, calm baby turtle character, embodying quiet safekeeping of treasured words. Reduce it to one soft rounded continuous silhouette and one defining feature: a broad smooth shell. Use a big soft head, compact proportions, two widely spaced simple eyes, and stubby rounded limbs, with paired limbs visible.\nComplexity: only 4–7 large basic shapes and at most two broad internal color regions. Remove shell patterns, every nonessential line, outline, anatomical detail, texture and decoration. Readable at 32 × 32.\nColor behavior: exactly three semantic colors: turtle body #d0d6e0, broad shell and facial marks #18191a, and background #5e6ad2. Organize the two turtle colors as broad purposeful masses; no additional eye color.\nStyle: simplification, cuteness, lovable baby-like appeal; large soft forms, thick rounded contours and ultra-clean graphic treatment. Add an extremely, extremely subtle, almost imperceptible sense of depth through a barely-there neo-skeuomorphic treatment.\nFinish: only the upright character on the full-canvas background, clean surfaces and normal square outer corners.\nConstraints: no text or watermark, borders, frames, cards or presentation masks. One character only, no extra subjects or scenery. No fragile lines, sharp tips, unnecessary outlines, tiny details or decorative marks. No photorealistic material, dramatic bevel, glossy hotspot, deep occlusion, extrusion, strong three-dimensional rendering or external cast shadow. Background solid and uniform with no texture, vignette or lighting variation.\nComposition: keep the turtle upright and emerging from the lower-left, filling about 85–95% of the square. Broad shell and head lean into the lower-left without tilting the character. Crop at bottom or left if helpful. Preserve both paired identifying limbs. Never center or bottom-center."
+    },
+    {
+      "label": "C2",
+      "corner": "lower-right",
+      "dimensions": [
+        1254,
+        1254
+      ],
+      "path": "docs/logo-candidates/C2.png",
+      "prompt": "Create one complete full-bleed 1:1 square image, approximately 1536 × 1536.\nBackground: fill the entire square with solid restrained lavender #5e6ad2. Keep this lavender visible in every open area and in the corners not occupied by the character; the assigned emergence corner must be occupied by the character.\nSubject: one extremely simplified, cute, calm baby turtle character, embodying quiet safekeeping of treasured words. Reduce it to one soft rounded continuous silhouette and one defining feature: a broad smooth shell. Use a big soft head, compact proportions, two widely spaced simple eyes, and stubby rounded limbs, with paired limbs visible.\nComplexity: only 4–7 large basic shapes and at most two broad internal color regions. Remove shell patterns, every nonessential line, outline, anatomical detail, texture and decoration. Readable at 32 × 32.\nColor behavior: exactly three semantic colors: turtle body #d0d6e0, broad shell and facial marks #18191a, and background #5e6ad2. Organize the two turtle colors as broad purposeful masses; no additional eye color.\nStyle: simplification, cuteness, lovable baby-like appeal; large soft forms, thick rounded contours and ultra-clean graphic treatment. Add an extremely, extremely subtle, almost imperceptible sense of depth through a barely-there neo-skeuomorphic treatment.\nFinish: only the upright character on the full-canvas background, clean surfaces and normal square outer corners.\nConstraints: no text or watermark, borders, frames, cards or presentation masks. One character only, no extra subjects or scenery. No fragile lines, sharp tips, unnecessary outlines, tiny details or decorative marks. No photorealistic material, dramatic bevel, glossy hotspot, deep occlusion, extrusion, strong three-dimensional rendering or external cast shadow. Background solid and uniform with no texture, vignette or lighting variation.\nComposition: keep the turtle upright and emerging from the lower-right, filling about 85–95% of the square. Broad shell and head lean into the lower-right without tilting the character. Crop at bottom or right if helpful. Preserve both paired identifying limbs. Never center or bottom-center."
+    }
+  ],
+  "generation": "Two separate calls, no references, no retries, no output alteration."
+}
