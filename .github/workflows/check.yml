@@ -1,16 +1,114 @@
 name: Check
-on: [push, pull_request]
+
+on:
+  push:
+    branches: [main]
+    paths: &code_paths
+      - 'kiroku/**'
+      - 'scripts/**'
+      - 'security/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+      - '.semgrepignore'
+      - '.github/workflows/**'
+  pull_request:
+    paths: *code_paths
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
         with:
           python-version: '3.12'
+          enable-cache: false
       - run: uv sync --locked
-      - run: uv run ruff check kiroku scripts tests
-      - run: uv run ruff format --check kiroku scripts tests
+      - run: uv run ruff check kiroku scripts security tests
+      - run: uv run ruff format --check kiroku scripts security tests
       - run: uv run pytest -q
+
+  codescan:
+    name: CodeScan · SAST, SCA & OSS
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SEMGREP_SEND_METRICS: 'off'
+      SEMGREP_ENABLE_VERSION_CHECK: '0'
+      TRIVY_NO_PROGRESS: 'true'
+      TRIVY_TIMEOUT: 4m
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff # v6
+        with:
+          python-version: '3.12'
+          enable-cache: false
+      - name: Install pinned open-source scanners
+        run: |
+          mkdir -p reports "$RUNNER_TEMP/trivy"
+          uv tool install --python 3.12 semgrep==1.188.0
+          curl --fail --location --retry 2 --output "$RUNNER_TEMP/trivy.tar.gz" \
+            https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          printf '%s  %s\n' c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6 "$RUNNER_TEMP/trivy.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/trivy.tar.gz" -C "$RUNNER_TEMP/trivy" trivy
+          printf '%s\n' "$RUNNER_TEMP/trivy" >> "$GITHUB_PATH"
+      - name: SAST · Semgrep Community Edition
+        id: sast
+        continue-on-error: true
+        run: |
+          semgrep scan --config p/security-audit --config p/github-actions \
+            --metrics off --disable-version-check --strict --jobs 2 --timeout 15 \
+            --json-output reports/sast.json --sarif-output reports/sast.sarif \
+            kiroku scripts security .github
+      - name: SCA · all locked platform and development dependencies
+        id: sca
+        continue-on-error: true
+        run: |
+          trivy fs --scanners vuln --include-dev-deps --list-all-pkgs \
+            --skip-dirs .git --skip-dirs .venv --skip-dirs .agents \
+            --skip-dirs artifacts --skip-dirs reports \
+            --format json --output reports/sca.json .
+      - name: Export dependency SARIF and CycloneDX SBOM
+        id: convert
+        continue-on-error: true
+        run: |
+          trivy convert --format sarif --output reports/sca.sarif reports/sca.json
+          trivy convert --format cyclonedx --output reports/sbom.cdx.json reports/sca.json
+      - name: OSS · license inventory from exact public release metadata
+        id: oss
+        continue-on-error: true
+        run: uv run --no-project --python 3.12 python security/oss_inventory.py
+      - name: Render reports and record gate result
+        if: always()
+        env:
+          SAST_OUTCOME: ${{ steps.sast.outcome }}
+          SCA_OUTCOME: ${{ steps.sca.outcome }}
+          OSS_OUTCOME: ${{ steps.oss.outcome }}
+          CONVERT_OUTCOME: ${{ steps.convert.outcome }}
+        run: uv run --no-project --python 3.12 python security/report.py
+      - name: Downloadable security reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: codescan-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/
+          retention-days: 7
+          compression-level: 9
+          if-no-files-found: error
+      - name: Enforce scan completeness and vulnerability policy
+        if: always()
+        run: uv run --no-project --python 3.12 python security/report.py --gate

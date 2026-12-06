@@ -163,6 +163,10 @@ No Node toolchain or frontend build is needed. Web assets are served directly; r
 
 **Troubleshooting:** missing model → open model settings; failed download → check internet/free space and retry; no audio → verify the media contains a supported audio track; unexpected transcription → select the correct language and review the vocabulary hint; busy queue → let an existing job finish. CPU transcription on non-Apple systems may be substantially slower.
 
+### Security scans
+
+GitHub Actions includes Semgrep SAST, Trivy dependency vulnerability scans, an OSS/license inventory, and a CycloneDX SBOM. Every run provides downloadable HTML, Markdown, JSON, SARIF and CSV reports, retained for seven days. See [SECURITY.md](SECURITY.md) for policy, coverage, report access and runner-cost controls.
+
 ### Design tooling
 
 The shared Impeccable configuration, Codex hooks, design tokens and component examples are committed. The full visual specification is in [.impeccable/design-full.md](.impeccable/design-full.md); DESIGN.md keeps a small index and machine-readable tokens.

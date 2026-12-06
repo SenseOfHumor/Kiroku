@@ -1,0 +1,8 @@
+.git/
+.venv/
+.agents/
+.impeccable/
+artifacts/
+reports/
+docs/
+tests/
