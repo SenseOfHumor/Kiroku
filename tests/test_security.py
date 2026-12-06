@@ -143,3 +143,56 @@ def test_malformed_scanner_document_still_produces_comprehensive_report(tmp_path
     assert result["failed"]
     assert any("Expected a JSON object" in error for error in result["scanner_errors"])
     assert (tmp_path / "kiroku-code-scan.html").is_file()
+
+
+def test_clean_report_separates_inventory_from_issues_and_collapses_evidence(tmp_path):
+    from html.parser import HTMLParser
+
+    class VisibleReport(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.depth = 0
+            self.text = []
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "details":
+                assert "open" not in dict(attrs)
+                self.depth += 1
+
+        def handle_endtag(self, tag):
+            if tag == "details":
+                self.depth -= 1
+
+        def handle_data(self, text):
+            if self.depth == 0:
+                self.text.append(text)
+
+    sample_reports(tmp_path)
+    assert not gate(tmp_path)["failed"]
+    parser = VisibleReport()
+    parser.feed((tmp_path / "kiroku-code-scan.html").read_text())
+    visible = " ".join(parser.text)
+    assert "No security findings. All scans completed." in visible
+    assert "1 dependency checked." in visible
+    assert "demo" not in visible
+    assert "Action required" not in visible
+    assert len((tmp_path / "summary.md").read_text().splitlines()) < 25
+
+
+def test_failed_report_keeps_actionable_findings_outside_collapsed_evidence(tmp_path):
+    data = sample_reports(tmp_path)
+    data["sast.json"]["results"] = [
+        {
+            "path": "app.py",
+            "start": {"line": 7},
+            "extra": {"severity": "WARNING", "message": "Real source issue"},
+            "check_id": "example",
+        }
+    ]
+    (tmp_path / "sast.json").write_text(json.dumps(data["sast.json"]))
+    assert gate(tmp_path)["failed"]
+    report = (tmp_path / "kiroku-code-scan.html").read_text()
+    assert report.index("Real source issue") < report.index(
+        '<details class="evidence">'
+    )
+    assert "Action required" in report

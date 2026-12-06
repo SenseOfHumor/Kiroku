@@ -130,7 +130,7 @@ Set `KIROKU_DATA_DIR`, `KIROKU_MODEL_PATH`, or `KIROKU_MAX_UPLOAD_MB` before lau
 
 ## Engineering quality
 
-- **45 automated tests** cover timing, ownership, detection, persistence, cancellation, partial failures, portable exports, model lifecycle and security reporting. Normal tests do not download or load a model.
+- **47 automated tests** cover timing, ownership, detection, persistence, cancellation, partial failures, portable exports, model lifecycle and security reporting. Normal tests do not download or load a model.
 - **Real-model browser checks** exercise both tools, clipboard/editing, compact layouts, all-frame preview, offline export playback and seeking.
 - **GitHub Actions** runs Ruff and pytest, then Semgrep SAST, Trivy dependency scans, OSS/license inventory and CycloneDX generation.
 - **One comprehensive CodeScan report** contains every finding, the complete inventory/SBOM, scanner health and embedded raw evidence. All finding severities and unknown licenses fail the gate. Scanner or coverage failures cannot pass silently. See [Actions](https://github.com/SenseOfHumor/Kiroku/actions) and [security policy](SECURITY.md).

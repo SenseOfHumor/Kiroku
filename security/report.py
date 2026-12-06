@@ -73,78 +73,49 @@ def build(folder: Path):
 
     unknown = [p for p in inventory if p.get("license") == "UNKNOWN"]
     failed = bool(errors or blocking_sast or blocking_sca or unknown)
+    issue_count = len(findings) + len(vulnerable) + len(unknown)
     lines = [
-        "# Kiroku code scan",
+        f"# CodeScan — {'FAIL' if failed else 'PASS'}",
         "",
-        f"Gate: **{'FAIL' if failed else 'PASS'}**",
+        "**No security findings. All scans completed.**"
+        if not failed
+        else f"**{issue_count} security/license findings · {len(errors)} scan errors.**",
         "",
-        "| Check | Findings | Blocking |",
-        "|---|---:|---:|",
-        f"| Semgrep SAST | {len(findings)} | {len(blocking_sast)} all severities |",
-        f"| Trivy dependency CVEs | {len(vulnerable)} | {len(blocking_sca)} all severities |",
-        f"| OSS inventory / licenses | {len(inventory)} packages | {len(unknown)} unknown licenses (blocking) |",
-        f"| Scanner / coverage errors | {len(errors)} | {len(errors)} |",
+        "| Check | Issues |",
+        "|---|---:|",
+        f"| Source analysis (SAST) | {len(findings)} |",
+        f"| Dependency vulnerabilities (SCA) | {len(vulnerable)} |",
+        f"| OSS / unknown licenses | {len(unknown)} |",
+        f"| Scanner / coverage errors | {len(errors)} |",
         "",
-        "Reports cover locked dependencies, including development and platform-specific entries. License metadata is an inventory, not a legal compatibility determination. Model weights and separately installed FFmpeg are outside the Python lockfile.",
+        f"Coverage: **{len(inventory)} {'dependency' if len(inventory) == 1 else 'dependencies'} checked**.",
         "",
-        "## Source findings",
-        "",
-        "| Severity | Rule | Location | Message |",
-        "|---|---|---|---|",
     ]
-    for f in findings[:100]:
-        extra = f.get("extra", {})
-        lines.append(
-            "| "
-            + " | ".join(
-                map(
-                    cell,
-                    [
-                        extra.get("severity"),
-                        f.get("check_id"),
-                        f"{f.get('path')}:{f.get('start', {}).get('line')}",
-                        extra.get("message"),
-                    ],
-                )
+    if failed:
+        lines += ["<details open><summary>Action required</summary>", ""]
+        for finding in findings[:100]:
+            extra = finding.get("extra", {})
+            lines.append(
+                f"- SAST {cell(extra.get('severity', ''))}: {cell(finding.get('path', ''))}:{finding.get('start', {}).get('line', '')} — {cell(extra.get('message', ''))[:300]}"
             )
-            + " |"
-        )
-    lines += [
-        "",
-        "## Dependency findings",
-        "",
-        "| Severity | Package | Installed | Advisory | Fixed version |",
-        "|---|---|---|---|---|",
-    ]
-    for v in sorted(
-        vulnerable.values(), key=lambda v: (v.get("Severity", ""), v["PkgName"])
-    )[:100]:
-        lines.append(
-            "| "
-            + " | ".join(
-                map(
-                    cell,
-                    [
-                        v.get("Severity"),
-                        v["PkgName"],
-                        v["InstalledVersion"],
-                        v["VulnerabilityID"],
-                        v.get("FixedVersion", "Not listed"),
-                    ],
-                )
+        for vuln in list(vulnerable.values())[:100]:
+            lines.append(
+                f"- SCA {cell(vuln.get('Severity', ''))}: {cell(vuln['PkgName'])} {cell(vuln['InstalledVersion'])} — {cell(vuln['VulnerabilityID'])}; fixed in {cell(vuln.get('FixedVersion', 'not listed'))}."
             )
-            + " |"
-        )
-    lines += ["", "## Scanner errors", ""] + (
-        ["- " + cell(e) for e in errors] or ["None."]
-    )
+        lines += [
+            f"- Unknown license: {cell(package['name'])} {cell(package['version'])}"
+            for package in unknown[:100]
+        ]
+        lines += ["- Scan error: " + cell(error) for error in errors[:100]]
+        lines += ["", "</details>", ""]
     lines += [
+        "Download **kiroku-code-scan.html** from this run’s single CodeScan artifact. Full inventory, SBOM and raw evidence are collapsed inside it.",
         "",
-        "## Comprehensive report",
+        "<details><summary>Scope & policy</summary>",
         "",
-        "Download the single `kiroku-code-scan.html` Actions artifact. It contains all source and dependency findings, the complete package/license inventory, SBOM, scanner errors, and embedded raw exports.",
+        "All finding severities and unknown licenses block the gate. Coverage includes locked development/platform dependencies; model weights and system FFmpeg are outside this scan. The HTML retains all evidence; this summary caps each issue category at 100 entries. Artifacts expire after seven days.",
         "",
-        "The self-contained HTML includes every finding and downloadable raw scanner evidence. This Actions summary shows at most 100 findings per scanner; the comprehensive HTML is not truncated. Artifacts expire after 7 days.",
+        "</details>",
     ]
     markdown = "\n".join(lines) + "\n"
     folder.mkdir(parents=True, exist_ok=True)
@@ -175,86 +146,133 @@ def build(folder: Path):
 
 
 def comprehensive_html(folder, findings, vulnerabilities, inventory, errors, failed):
+    def content(value):
+        text = str(value)
+        escaped = html.escape(text)
+        if len(text) > 240:
+            return (
+                '<details class="long-text"><summary>'
+                + html.escape(text[:100])
+                + "…</summary><pre>"
+                + escaped
+                + "</pre></details>"
+            )
+        return escaped
+
     def table(headers, rows):
         head = "".join(
-            '<th scope="col">' + html.escape(str(h)) + "</th>" for h in headers
+            '<th scope="col">' + html.escape(str(header)) + "</th>"
+            for header in headers
         )
         body = "".join(
             "<tr>"
-            + "".join("<td>" + html.escape(str(c)) + "</td>" for c in row)
+            + "".join("<td>" + content(value) + "</td>" for value in row)
             + "</tr>"
             for row in rows
         )
         return (
-            '<div class="table-wrap"><table><thead><tr>'
+            '<div class="table-wrap" tabindex="0"><table><thead><tr>'
             + head
             + "</tr></thead><tbody>"
             + body
             + "</tbody></table></div>"
-            if body
-            else "<p>No findings.</p>"
         )
 
     try:
         sbom = json.loads((folder / "sbom.cdx.json").read_text())
     except (OSError, ValueError):
         sbom = {}
+    components = sbom.get("components", []) if isinstance(sbom, dict) else []
+    unknown = [p for p in inventory if p.get("license") == "UNKNOWN"]
+    issue_count = len(findings) + len(vulnerabilities) + len(unknown)
     parts = [
-        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'"><title>Kiroku comprehensive CodeScan</title><style>body{font:15px/1.6 system-ui;color:#292a2e;background:white;max-width:1200px;margin:40px auto;padding:0 24px}h1{font-size:32px}h2{margin-top:36px}a{color:#1868db}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:10px;border-bottom:1px solid #e4e2e7;text-align:left;overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow-wrap:anywhere}nav{display:flex;gap:16px;flex-wrap:wrap}.status{padding:16px;background:#e9f2fe;border-radius:14px}details{margin:12px 0}summary{cursor:pointer}</style><h1>Kiroku comprehensive CodeScan</h1>'
+        '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'"><title>Kiroku CodeScan</title><style>body{font:15px/1.6 system-ui;color:#292a2e;background:white;max-width:900px;margin:28px auto;padding:0 20px}h1{font-size:26px;margin:0 0 12px}h2{font-size:18px;margin:20px 0 8px}a{color:#1868db}p{margin:10px 0}.status{padding:12px 16px;background:#e9f2fe;border-radius:12px}.failed{background:#fbe9ec}.table-wrap{max-height:340px;overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px;border-bottom:1px solid #e4e2e7;text-align:left;overflow-wrap:anywhere;vertical-align:top}pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:10px 0}summary{cursor:pointer;color:#1868db;padding:4px 0}small{color:#60646c}.long-text pre{max-height:180px;overflow:auto}.evidence{border-top:1px solid #e4e2e7;padding-top:10px;margin-top:18px}:focus-visible{outline:2px solid #1868db;outline-offset:3px}</style><h1>Kiroku CodeScan</h1>'
     ]
-    parts += [
-        '<p class="status">Gate: <strong>'
+    parts.append(
+        '<p class="status'
+        + (" failed" if failed else "")
+        + '"><strong>'
         + ("FAIL" if failed else "PASS")
-        + "</strong> · "
-        + str(len(findings))
-        + " SAST findings · "
-        + str(len(vulnerabilities))
-        + " dependency CVEs · "
-        + str(len(inventory))
-        + " inventoried packages · "
-        + str(sum(p.get("license") == "UNKNOWN" for p in inventory))
-        + " unknown licenses · "
-        + str(len(errors))
-        + " scanner/coverage errors</p>",
-        "<p>All finding severities and unknown licenses block the gate. Python lockfile coverage includes development and platform dependencies. Model weights and separately installed FFmpeg are outside this scan. License metadata is an inventory, not a legal compatibility determination.</p>",
-        '<nav><a href="#sast">SAST</a><a href="#sca">Dependencies</a><a href="#oss">OSS & licenses</a><a href="#sbom">SBOM</a><a href="#errors">Scanner health</a><a href="#evidence">Raw evidence</a></nav>',
-    ]
-    parts += [
-        '<h2 id="sast">Source analysis · Semgrep CE</h2>',
+        + "</strong> — "
+        + (
+            f"{issue_count} security/license findings · {len(errors)} scan errors."
+            if failed
+            else "No security findings. All scans completed."
+        )
+        + "</p>"
+    )
+    parts.append(
         table(
-            ["Severity", "Rule", "Location", "Finding"],
+            ["Check", "Issues"],
             [
+                ["Source analysis (SAST)", len(findings)],
+                ["Dependency vulnerabilities (SCA)", len(vulnerabilities)],
+                ["OSS / unknown licenses", len(unknown)],
+                ["Scanner / coverage errors", len(errors)],
+            ],
+        )
+    )
+    parts.append(
+        f"<p><strong>{len(inventory)} dependencies checked.</strong> Package and SBOM entries are inventory records.</p>"
+    )
+    if failed:
+        rows = []
+        for finding in findings:
+            extra = finding.get("extra", {})
+            rows.append(
                 [
-                    f.get("extra", {}).get("severity", ""),
-                    f.get("check_id", ""),
-                    str(f.get("path", ""))
+                    "SAST",
+                    extra.get("severity", ""),
+                    str(finding.get("path", ""))
                     + ":"
-                    + str(f.get("start", {}).get("line", "")),
-                    f.get("extra", {}).get("message", ""),
+                    + str(finding.get("start", {}).get("line", "")),
+                    extra.get("message", ""),
+                    finding.get("check_id", ""),
                 ]
-                for f in findings
-            ],
-        ),
-    ]
-    parts += [
-        '<h2 id="sca">Dependency vulnerabilities · Trivy</h2>',
-        table(
-            ["Severity", "Package", "Installed", "Advisory", "Fixed in", "Description"],
-            [
+            )
+        for vuln in vulnerabilities:
+            rows.append(
                 [
-                    v.get("Severity", ""),
-                    v.get("PkgName", ""),
-                    v.get("InstalledVersion", ""),
-                    v.get("VulnerabilityID", ""),
-                    v.get("FixedVersion", "Not listed"),
-                    v.get("Title") or v.get("Description", ""),
+                    "SCA",
+                    vuln.get("Severity", ""),
+                    vuln.get("PkgName", "") + " " + vuln.get("InstalledVersion", ""),
+                    vuln.get("VulnerabilityID", "")
+                    + " — "
+                    + (vuln.get("Title") or vuln.get("Description", "")),
+                    "Fixed in " + vuln.get("FixedVersion", "not listed"),
                 ]
-                for v in vulnerabilities
-            ],
-        ),
-    ]
+            )
+        rows += [
+            [
+                "OSS",
+                "Unknown license",
+                p["name"] + " " + p["version"],
+                "Review declared license metadata.",
+                "",
+            ]
+            for p in unknown
+        ]
+        rows += [
+            [
+                "Scanner",
+                "Error",
+                "Coverage / execution",
+                error,
+                "Rerun or repair the failed scan.",
+            ]
+            for error in errors
+        ]
+        parts += [
+            "<h2>Action required</h2>",
+            table(
+                ["Category", "Severity", "Location", "Finding", "Reference / fix"], rows
+            ),
+        ]
+    parts.append(
+        '<details class="evidence"><summary>Audit evidence — inventory, SBOM & raw exports</summary>'
+    )
     parts += [
-        '<h2 id="oss">Complete OSS & license inventory</h2>',
+        f"<details><summary>Package and license inventory ({len(inventory)})</summary>",
         table(
             ["Package", "Version", "Declared license", "Metadata status"],
             [
@@ -267,10 +285,10 @@ def comprehensive_html(folder, findings, vulnerabilities, inventory, errors, fai
                 for p in inventory
             ],
         ),
+        "</details>",
     ]
-    components = sbom.get("components", []) if isinstance(sbom, dict) else []
     parts += [
-        '<h2 id="sbom">Software bill of materials · CycloneDX</h2>',
+        f"<details><summary>Software bill of materials · CycloneDX ({len(components)})</summary>",
         table(
             ["Component", "Version", "Type", "Package URL"],
             [
@@ -283,18 +301,9 @@ def comprehensive_html(folder, findings, vulnerabilities, inventory, errors, fai
                 for c in components
             ],
         ),
+        "</details>",
     ]
-    parts += [
-        '<h2 id="errors">Scanner health & coverage</h2>',
-        "<pre>"
-        + html.escape(
-            "\n".join(errors)
-            if errors
-            else "All required scanners and coverage checks completed successfully."
-        )
-        + "</pre>",
-        '<h2 id="evidence">Embedded raw evidence</h2><p>These downloads are embedded inside this report and require no network connection.</p>',
-    ]
+    parts.append("<details><summary>Embedded raw exports</summary>")
     for name in (
         "sast.json",
         "sast.sarif",
@@ -312,7 +321,9 @@ def comprehensive_html(folder, findings, vulnerabilities, inventory, errors, fai
             parts.append(
                 f'<p><a download="{name}" href="data:{mime};base64,{encoded}">{name}</a></p>'
             )
-    parts.append("</html>")
+    parts.append(
+        "</details><details><summary>Scope & policy</summary><p>All finding severities and unknown licenses block the gate. Locked development and platform dependencies are included. Model weights and system FFmpeg are outside this scan. License metadata is an inventory, not a legal compatibility determination. All findings and raw evidence remain in this file.</p></details></details></html>"
+    )
     return "".join(parts)
 
 

@@ -14,7 +14,7 @@ The tool versions and action commit SHAs are pinned; the downloaded Trivy binary
 
 ## Read reports
 
-Open **Actions → Check → the run**. The `CodeScan · SAST, SCA & OSS` job shows one summary, and **Artifacts** provides `kiroku-codescan-<run-id>-<attempt>`. Its ZIP contains a single `kiroku-code-scan.html`. Open that file for all findings, complete package/license inventory, SBOM, scanner/coverage health and embedded raw-evidence downloads. The HTML is not truncated; the Actions summary shows at most 100 findings per scanner. Retention is seven days.
+Open **Actions → Check → the run**. The `CodeScan · SAST, SCA & OSS` job shows one summary, and **Artifacts** provides `kiroku-codescan-<run-id>-<attempt>`. Its ZIP contains a single `kiroku-code-scan.html`. Open that file for all findings, complete package/license inventory, SBOM, scanner/coverage health and embedded raw-evidence downloads. The HTML is not truncated; the Actions summary shows at most 100 findings per scanner. Retention is seven days. A clean run shows a short verdict and issue counts; package inventory, SBOM and raw exports are collapsed under Audit evidence. Real findings and scanner failures remain visible. Inventory records are never counted as findings.
 
 Artifacts are uploaded before the final gate, including when scanners report problems. A hard job timeout, cancellation, GitHub outage or runner failure can still prevent report upload.
 
