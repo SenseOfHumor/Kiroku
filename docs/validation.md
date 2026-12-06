@@ -4,7 +4,7 @@
 
 The current build uses the supplied Loom analysis, a compact white/cobalt interface, local Plus Jakarta Sans, and Basic/Advanced modes. The older sections below record earlier builds; their dark-theme screenshots and historical test counts do not describe the current UI.
 
-- 47 unit tests pass, including native timing/alignment, no-loss ownership, cancellation/partial results, bounded 2,000-frame atlas, WAV portability, legacy AAC compatibility, strict all-severity security gates and malformed scanner outputs.
+- 49 unit tests pass, including native timing/alignment, no-loss ownership, cancellation/partial results, bounded 2,000-frame atlas, WAV portability, legacy AAC compatibility, strict all-severity security gates and malformed scanner outputs.
 - Audio browser regression verifies real MLX transcription, autosave/edit/copy/download, safe preview, library switching and preservation of current work when returning from Visual.
 - Visual browser regression verifies model output, mode-toggle value retention, all frames within a non-scrolling overview, full-frame dialog, selected-frame announcement, search, default audio inclusion, prepared streaming downloads and confirmed deletion/cancellation.
 - The committed HTML sample contains original synthetic lecture frames and actual local Whisper output. Chromium and WebKit both load it offline, play embedded PCM WAV, seek from the second frame at 5 seconds, search text and make zero external requests.

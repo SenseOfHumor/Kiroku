@@ -139,10 +139,7 @@ def build(folder: Path):
     (folder / "kiroku-code-scan.html").write_text(report, encoding="utf-8")
     # Local compatibility path; CI publishes only the comprehensive file above.
     (folder / "report.html").write_text(report, encoding="utf-8")
-    if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(summary, "a") as output:
-            output.write(markdown)
-    print(markdown)
+    return markdown
 
 
 def comprehensive_html(folder, findings, vulnerabilities, inventory, errors, failed):
@@ -331,6 +328,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--reports", type=Path, default=Path("reports"))
     parser.add_argument("--gate", action="store_true")
+    parser.add_argument(
+        "--publish-summary",
+        action="store_true",
+        help="Explicitly publish this scan to the Actions step summary.",
+    )
     args = parser.parse_args()
     if args.gate:
         try:
@@ -339,7 +341,13 @@ def main():
         except (OSError, ValueError, KeyError):
             print("Security gate unavailable: report generation did not complete.")
             return 1
-    build(args.reports)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY") if args.publish_summary else None
+    if args.publish_summary and not summary:
+        parser.error("--publish-summary requires GITHUB_STEP_SUMMARY.")
+    markdown = build(args.reports)
+    print(markdown)
+    if summary:
+        Path(summary).write_text(markdown, encoding="utf-8")
     return 0
 
 

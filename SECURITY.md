@@ -16,6 +16,8 @@ The tool versions and action commit SHAs are pinned; the downloaded Trivy binary
 
 Open **Actions → Check → the run**. The `CodeScan · SAST, SCA & OSS` job shows one summary, and **Artifacts** provides `kiroku-codescan-<run-id>-<attempt>`. Its ZIP contains a single `kiroku-code-scan.html`. Open that file for all findings, complete package/license inventory, SBOM, scanner/coverage health and embedded raw-evidence downloads. The HTML is not truncated; the Actions summary shows at most 100 findings per scanner. Retention is seven days. A clean run shows a short verdict and issue counts; package inventory, SBOM and raw exports are collapsed under Audit evidence. Real findings and scanner failures remain visible. Inventory records are never counted as findings.
 
+Only the production report command with `--publish-summary` writes the Actions summary. Report builders used by tests never publish; the test step checks that its summary file is empty. Synthetic failure fixtures therefore remain test-local.
+
 Artifacts are uploaded before the final gate, including when scanners report problems. A hard job timeout, cancellation, GitHub outage or runner failure can still prevent report upload.
 
 The policy fails for every Semgrep finding and dependency vulnerability regardless of severity, unknown licenses, scanner failures, missing reports, metadata fetch failures, or incomplete lockfile coverage. License metadata remains an inventory, not a legal compatibility determination. This does not scan downloaded model weights, separately installed FFmpeg, containers, OS packages or every possible security flaw. Rules target shipped source and maintenance scripts; illustrative test fixtures and locally installed tool skills are excluded.

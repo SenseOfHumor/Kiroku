@@ -196,3 +196,50 @@ def test_failed_report_keeps_actionable_findings_outside_collapsed_evidence(tmp_
         '<details class="evidence">'
     )
     assert "Action required" in report
+
+
+def test_fixture_builds_and_default_cli_cannot_publish_actions_summary(
+    tmp_path, monkeypatch
+):
+    import sys
+
+    from security.report import main
+
+    reports = tmp_path / "inputs"
+    reports.mkdir()
+    data = sample_reports(reports)
+    data["oss-inventory.json"]["packages"][0]["license"] = "UNKNOWN"
+    (reports / "oss-inventory.json").write_text(json.dumps(data["oss-inventory.json"]))
+    summary = tmp_path / "github-step-summary.md"
+    summary.write_text("Existing job summary\n")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    markdown = build(reports)
+    assert "CodeScan — FAIL" in markdown
+    assert summary.read_text() == "Existing job summary\n"
+    monkeypatch.setattr(sys, "argv", ["report.py", "--reports", str(reports)])
+    assert main() == 0
+    assert summary.read_text() == "Existing job summary\n"
+
+
+def test_only_explicit_cli_publication_writes_one_real_summary(tmp_path, monkeypatch):
+    import sys
+
+    from security.report import main
+
+    reports = tmp_path / "inputs"
+    reports.mkdir()
+    sample_reports(reports)
+    summary = tmp_path / "github-step-summary.md"
+    summary.write_text("Old output\n")
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setattr(
+        sys, "argv", ["report.py", "--reports", str(reports), "--publish-summary"]
+    )
+    assert main() == 0
+    assert main() == 0
+    published = summary.read_text()
+    assert published.count("# CodeScan — PASS") == 1
+    assert "FAIL" not in published
+    monkeypatch.setattr(sys, "argv", ["report.py", "--reports", str(reports), "--gate"])
+    assert main() == 0
+    assert summary.read_text() == published

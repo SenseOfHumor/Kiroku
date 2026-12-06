@@ -46,7 +46,15 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check kiroku scripts security tests
       - run: uv run ruff format --check kiroku scripts security tests
-      - run: uv run pytest -q
+      - name: Tests · no security summary publication
+        run: |
+          uv run pytest -q
+          if [ -s "$GITHUB_STEP_SUMMARY" ]; then
+            : > "$GITHUB_STEP_SUMMARY"
+            echo "Unit tests unexpectedly wrote an Actions summary." >&2
+            exit 1
+          fi
+          echo "Verified: unit tests did not publish an Actions summary."
 
   codescan:
     name: CodeScan · SAST, SCA & OSS
@@ -107,7 +115,7 @@ jobs:
           SCA_OUTCOME: ${{ steps.sca.outcome }}
           OSS_OUTCOME: ${{ steps.oss.outcome }}
           CONVERT_OUTCOME: ${{ steps.convert.outcome }}
-        run: uv run --no-project --python 3.12 python security/report.py
+        run: uv run --no-project --python 3.12 python security/report.py --publish-summary
       - name: Comprehensive CodeScan report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
