@@ -101,7 +101,7 @@ uv sync --locked --no-dev
 uv run --no-dev python -m kiroku
 ```
 
-Open **[localhost:8765](http://127.0.0.1:8765)**. Keep the terminal running. You can also double-click `launch.command` on macOS. Repository access is required to clone this private project.
+Open **[localhost:8765](http://127.0.0.1:8765)**. Keep the terminal running. You can also double-click `launch.command` on macOS.
 
 1. Open **Model & storage settings** and download Whisper large-v3 if prompted. Allow roughly 3 GB for its weights, plus dependencies and working disk space.
 2. Choose **Audio transcription** or **Visual transcription**, then select a recording.
@@ -157,6 +157,12 @@ No Node toolchain is needed to run Kiroku. Optional browser checks use Playwrigh
 - **Exports can grow.** Embedded WAV audio prioritizes playback compatibility over size. Base64 adds roughly one third. Evidence/export budgets fail explicitly rather than silently dropping requested assets. Older retained AAC results are converted locally for playback/export; jobs that never retained audio must be rerun to include it.
 - **Desktop resource limits apply.** Visual jobs are limited to 4K, four hours, 2,000 retained frames and configured disk budgets. Results persist until deleted. Interrupted work does not resume after a server restart.
 - **Platform support is uneven.** Apple silicon inference is verified; non-Apple real-hardware inference and native macOS packaging remain unverified/unimplemented. Current UI and export browser coverage is listed in the validation notes.
+
+## Contributing
+
+New to the codebase? Start with [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the module map, test commands, change boundaries and a first-contribution checklist.
+
+**Public source does not mean open source.** Kiroku remains under its [proprietary evaluation license](LICENSE). You can inspect and evaluate it under that license; modifications and derivative works require prior written permission. Discuss a proposed change with the maintainer and obtain authorization before preparing code changes. Bug reports, reproducible examples and design feedback are useful starting points; use synthetic media rather than private recordings.
 
 ## Roadmap
 
